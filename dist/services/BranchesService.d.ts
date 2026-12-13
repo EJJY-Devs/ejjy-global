@@ -17,9 +17,9 @@ interface Ping {
 declare const service: {
     list: (params: ListQueryParams, baseURL?: string, serviceType?: ServiceType) => Promise<ListResponseData<Branch>>;
     retrieve: (id: number, baseURL?: string, serviceType?: ServiceType) => Promise<Branch>;
-    create: (body: Modify, baseURL: string) => Promise<import("axios").AxiosResponse<Branch>>;
-    edit: (id: number, body: Modify, baseURL: string) => Promise<import("axios").AxiosResponse<any>>;
-    ping: (body: Ping, baseURL: string) => Promise<import("axios").AxiosResponse<any>>;
-    delete: (id: number, baseURL: string) => Promise<import("axios").AxiosResponse<any>>;
+    create: (body: Modify, baseURL: string) => Promise<import("axios").AxiosResponse<Branch, any, {}, any>>;
+    edit: (id: number, body: Modify, baseURL: string) => Promise<import("axios").AxiosResponse<any, Modify, {}, any>>;
+    ping: (body: Ping, baseURL: string) => Promise<import("axios").AxiosResponse<any, Ping, {}, any>>;
+    delete: (id: number, baseURL: string) => Promise<import("axios").AxiosResponse<any, any, {}, any>>;
 };
 export default service;

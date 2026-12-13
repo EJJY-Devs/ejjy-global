@@ -1,31 +1,27 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.printXReadReport = void 0;
-const globals_1 = require("../../../globals");
-const localstorage_1 = require("../../../utils/localstorage");
-const helper_receipt_1 = require("../../helper-receipt");
-const escPosToHtml_1 = require("../../utils/escPosToHtml");
-const printXReadReport_native_1 = require("./printXReadReport.native");
-const printXReadReport_html_1 = require("./printXReadReport.html");
-const printXReadReport = (printXReadReportDetails) => {
-    const printingType = (0, localstorage_1.getAppReceiptPrintingType)();
+import { printingTypes } from '../../../globals';
+import { getAppReceiptPrintingType } from '../../../utils/localstorage';
+import { print } from '../../helper-receipt';
+import { escPosToHtml } from '../../utils/escPosToHtml';
+import { printXReadReportNative } from './printXReadReport.native';
+import { printXReadReportHtml } from './printXReadReport.html';
+export const printXReadReport = (printXReadReportDetails) => {
+    const printingType = getAppReceiptPrintingType();
     if (printXReadReportDetails.isPdf) {
-        return (0, escPosToHtml_1.escPosToHtml)((0, printXReadReport_native_1.printXReadReportNative)(printXReadReportDetails));
+        return escPosToHtml(printXReadReportNative(printXReadReportDetails));
     }
-    let data = '';
-    if (printingType === globals_1.printingTypes.HTML) {
-        data = (0, printXReadReport_html_1.printXReadReportHtml)(printXReadReportDetails) || '';
+    let data;
+    if (printingType === printingTypes.HTML) {
+        data = printXReadReportHtml(printXReadReportDetails) || '';
         if (!printXReadReportDetails.isPdf) {
-            (0, helper_receipt_1.print)(data, 'XRead Report', undefined, printingType);
+            print(data, 'XRead Report', undefined, printingType);
         }
         return data;
     }
-    else if (printingType === globals_1.printingTypes.NATIVE) {
-        data = (0, printXReadReport_native_1.printXReadReportNative)(printXReadReportDetails);
+    else if (printingType === printingTypes.NATIVE) {
+        data = printXReadReportNative(printXReadReportDetails);
         if (!printXReadReportDetails.isPdf) {
-            (0, helper_receipt_1.print)(data, 'XRead Report', undefined, printingType);
+            print(data, 'XRead Report', undefined, printingType);
         }
         return undefined;
     }
 };
-exports.printXReadReport = printXReadReport;

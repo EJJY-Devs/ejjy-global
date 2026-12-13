@@ -1,15 +1,12 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.useDeliveryReceiptCreate = exports.useDeliveryReceiptRetrieve = void 0;
-const react_query_1 = require("react-query");
-const globals_1 = require("../globals");
-const services_1 = require("../services");
-const helper_1 = require("./helper");
+import { useMutation, useQuery } from 'react-query';
+import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from '../globals';
+import { DeliveryReceiptService } from '../services';
+import { wrapServiceWithCatch } from './helper';
 const useDeliveryReceipt = (data = {}) => {
     const { params, options } = data;
-    return (0, react_query_1.useQuery)(['useDeliveryReceipt', params], () => (0, helper_1.wrapServiceWithCatch)(services_1.DeliveryReceiptService.list({
-        page: (params === null || params === void 0 ? void 0 : params.page) || globals_1.DEFAULT_PAGE,
-        page_size: (params === null || params === void 0 ? void 0 : params.pageSize) || globals_1.DEFAULT_PAGE_SIZE,
+    return useQuery(['useDeliveryReceipt', params], () => wrapServiceWithCatch(DeliveryReceiptService.list({
+        page: (params === null || params === void 0 ? void 0 : params.page) || DEFAULT_PAGE,
+        page_size: (params === null || params === void 0 ? void 0 : params.pageSize) || DEFAULT_PAGE_SIZE,
         transaction_id: params === null || params === void 0 ? void 0 : params.transactionId,
         type: params === null || params === void 0 ? void 0 : params.type,
     })), Object.assign({ placeholderData: {
@@ -20,17 +17,15 @@ const useDeliveryReceipt = (data = {}) => {
             total: query.count,
         }) }, options));
 };
-const useDeliveryReceiptRetrieve = (data) => {
+export const useDeliveryReceiptRetrieve = (data) => {
     const { id, options, serviceOptions } = data;
-    return (0, react_query_1.useQuery)(['useDeliveryReceiptRetrieve', id], () => (0, helper_1.wrapServiceWithCatch)(services_1.DeliveryReceiptService.retrieve(id, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.baseURL)), Object.assign({ enabled: typeof id === 'number' }, options));
+    return useQuery(['useDeliveryReceiptRetrieve', id], () => wrapServiceWithCatch(DeliveryReceiptService.retrieve(id, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.baseURL)), Object.assign({ enabled: typeof id === 'number' }, options));
 };
-exports.useDeliveryReceiptRetrieve = useDeliveryReceiptRetrieve;
-const useDeliveryReceiptCreate = () => (0, react_query_1.useMutation)(({ senderId, encodedById, transactionId, products, type }) => services_1.DeliveryReceiptService.create({
+export const useDeliveryReceiptCreate = () => useMutation(({ senderId, encodedById, transactionId, products, type }) => DeliveryReceiptService.create({
     sender_id: senderId,
     encoded_by_id: encodedById,
     transaction_id: transactionId,
     products,
     type,
 }));
-exports.useDeliveryReceiptCreate = useDeliveryReceiptCreate;
-exports.default = useDeliveryReceipt;
+export default useDeliveryReceipt;

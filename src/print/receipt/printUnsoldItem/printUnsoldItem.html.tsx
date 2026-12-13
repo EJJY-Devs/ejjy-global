@@ -7,7 +7,6 @@ import {
 } from '../../helper-receipt';
 import { PrintUnsoldItem } from './types';
 
-// eslint-disable-next-line react-refresh/only-export-components
 export const printUnsoldItemHtml = ({
 	unsoldItemSummary,
 	branch,

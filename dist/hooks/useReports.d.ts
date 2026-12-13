@@ -14,7 +14,7 @@ interface BulkExport {
     readBaseURL?: string;
     writeBaseURL?: string;
 }
-export declare const useBulkExport: () => import("react-query").UseMutationResult<AxiosResponse<string>[], AxiosErrorResponse<any>, BulkExport, unknown>;
+export declare const useBulkExport: () => import("react-query").UseMutationResult<AxiosResponse<string, any, {}, any>[], AxiosErrorResponse<any>, BulkExport, unknown>;
 type GenerateReports = {
     enabled: boolean;
     intervalMs: number;

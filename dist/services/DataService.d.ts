@@ -10,6 +10,6 @@ export interface Upload {
 }
 declare const service: {
     initialize: (params: Params, baseURL?: string) => Promise<void>;
-    upload: (body: Upload, baseURL?: string) => Promise<import("axios").AxiosResponse<boolean>>;
+    upload: (body: Upload, baseURL?: string) => Promise<import("axios").AxiosResponse<boolean, any, {}, any>>;
 };
 export default service;

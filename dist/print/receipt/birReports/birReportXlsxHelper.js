@@ -1,27 +1,3 @@
-"use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || function (mod) {
-    if (mod && mod.__esModule) return mod;
-    var result = {};
-    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-    __setModuleDefault(result, mod);
-    return result;
-};
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -31,14 +7,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.buildBirReportXlsx = exports.toExcelDateOrText = exports.toExcelIntegerOrText = exports.toExcelDate = exports.AMOUNT_NUMBER_FORMAT = exports.XLSX_MIME_TYPE = void 0;
-const dayjs_1 = __importDefault(require("dayjs"));
-exports.XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-exports.AMOUNT_NUMBER_FORMAT = '#,##0.00';
+import dayjs from 'dayjs';
+export const XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+export const AMOUNT_NUMBER_FORMAT = '#,##0.00';
 const INTEGER_NUMBER_FORMAT = '0';
 // Same layout as DATE_FORMAT_UI, expressed as an Excel number format.
 const DATE_NUMBER_FORMAT = 'mm/dd/yyyy';
@@ -51,21 +22,19 @@ const MIN_LABEL_COLUMN_WIDTH = 18;
 // Excel has no time zones: a date is stored as the wall-clock digits we want
 // to see, so build it from the Manila calendar day (the one the PDF prints)
 // and write it as UTC midnight.
-const toExcelDate = (datetime) => {
-    const date = dayjs_1.default.tz(datetime);
+export const toExcelDate = (datetime) => {
+    const date = dayjs.tz(datetime);
     return date.isValid()
         ? new Date(Date.UTC(date.year(), date.month(), date.date()))
         : null;
 };
-exports.toExcelDate = toExcelDate;
 const toExcelDateTime = (date) => new Date(Date.UTC(date.year(), date.month(), date.date(), date.hour(), date.minute(), date.second()));
 // Identifiers such as OR numbers and IDs stay text on purpose (leading zeros).
 // This is for fields that are numbers/dates but arrive as free-form strings.
-const toExcelIntegerOrText = (value) => {
+export const toExcelIntegerOrText = (value) => {
     const trimmed = (value !== null && value !== void 0 ? value : '').toString().trim();
     return /^\d+$/.test(trimmed) ? Number(trimmed) : trimmed;
 };
-exports.toExcelIntegerOrText = toExcelIntegerOrText;
 const BIRTHDATE_FORMATS = [
     'YYYY-MM-DD',
     'MM/DD/YYYY',
@@ -73,14 +42,13 @@ const BIRTHDATE_FORMATS = [
     'YYYY/MM/DD',
     'MMMM D, YYYY',
 ];
-const toExcelDateOrText = (value) => {
+export const toExcelDateOrText = (value) => {
     const trimmed = (value !== null && value !== void 0 ? value : '').toString().trim();
-    const date = (0, dayjs_1.default)(trimmed, BIRTHDATE_FORMATS, true);
+    const date = dayjs(trimmed, BIRTHDATE_FORMATS, true);
     return trimmed && date.isValid()
         ? new Date(Date.UTC(date.year(), date.month(), date.date()))
         : trimmed;
 };
-exports.toExcelDateOrText = toExcelDateOrText;
 const thinBorder = { style: 'thin', color: { argb: 'FF000000' } };
 const cellBorders = {
     top: thinBorder,
@@ -97,7 +65,7 @@ const numberFormats = {
     text: undefined,
     date: DATE_NUMBER_FORMAT,
     integer: INTEGER_NUMBER_FORMAT,
-    amount: exports.AMOUNT_NUMBER_FORMAT,
+    amount: AMOUNT_NUMBER_FORMAT,
 };
 const alignments = {
     text: { horizontal: 'left', vertical: 'middle' },
@@ -227,9 +195,9 @@ const addTableHeader = (sheet, headerRows, firstRow, columnCount) => {
     }
     return firstRow + headerRows.length - 1;
 };
-const buildBirReportXlsx = ({ columns, getRowDate, headerDetails, headerRows, rows, sheetName, title, }) => __awaiter(void 0, void 0, void 0, function* () {
+export const buildBirReportXlsx = (_a) => __awaiter(void 0, [_a], void 0, function* ({ columns, getRowDate, headerDetails, headerRows, rows, sheetName, title, }) {
     // Loaded on demand so consumers that only use PDFs don't evaluate ExcelJS.
-    const { Workbook } = yield Promise.resolve().then(() => __importStar(require('exceljs')));
+    const { Workbook } = yield import('exceljs');
     const workbook = new Workbook();
     workbook.creator = headerDetails.software.trim() || 'ejjy';
     workbook.created = new Date();
@@ -238,7 +206,7 @@ const buildBirReportXlsx = ({ columns, getRowDate, headerDetails, headerRows, ro
     const sheet = workbook.addWorksheet(sheetName, {
         pageSetup: {
             orientation: 'landscape',
-            paperSize: 9,
+            paperSize: 9, // A4
             fitToPage: true,
             fitToWidth: 1,
             fitToHeight: 0,
@@ -252,7 +220,7 @@ const buildBirReportXlsx = ({ columns, getRowDate, headerDetails, headerRows, ro
             : column.width;
     });
     const period = getPeriod(rows
-        .map((row) => (0, exports.toExcelDate)(getRowDate(row)))
+        .map((row) => toExcelDate(getRowDate(row)))
         .filter((date) => date !== null));
     const headerFirstRow = addHeaderBlock(sheet, {
         columnCount,
@@ -310,6 +278,5 @@ const buildBirReportXlsx = ({ columns, getRowDate, headerDetails, headerRows, ro
     };
     sheet.pageSetup.printTitlesRow = `${headerFirstRow}:${leafHeaderRow}`;
     const buffer = yield workbook.xlsx.writeBuffer();
-    return new Blob([buffer], { type: exports.XLSX_MIME_TYPE });
+    return new Blob([buffer], { type: XLSX_MIME_TYPE });
 });
-exports.buildBirReportXlsx = buildBirReportXlsx;

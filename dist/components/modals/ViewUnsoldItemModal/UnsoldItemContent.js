@@ -1,14 +1,8 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.UnsoldItemContent = void 0;
-const antd_1 = require("antd");
-const dayjs_1 = __importDefault(require("dayjs"));
-const react_1 = __importDefault(require("react"));
-const Printing_1 = require("../../Printing");
-const UnsoldItemContent = ({ unsoldItemSummary, branch, branchMachine, reportDate, }) => {
+import { Table } from 'antd';
+import dayjs from 'dayjs';
+import React from 'react';
+import { ReceiptHeaderV2 } from '../../Printing';
+export const UnsoldItemContent = ({ unsoldItemSummary, branch, branchMachine, reportDate, }) => {
     const columns = [
         {
             title: 'Name',
@@ -25,27 +19,26 @@ const UnsoldItemContent = ({ unsoldItemSummary, branch, branchMachine, reportDat
             render: (quantity) => quantity.toLocaleString(),
         },
     ];
-    const currentDate = (0, dayjs_1.default)();
+    const currentDate = dayjs();
     const currentDateTime = currentDate.format('MM/DD/YYYY hh:mm A');
-    return (react_1.default.createElement(react_1.default.Fragment, null,
-        react_1.default.createElement("div", { className: "relative bg-white px-2 pt-2 text-center font-mono text-sm leading-4" },
-            react_1.default.createElement(Printing_1.ReceiptHeaderV2, { branchMachine: branchMachine, branchHeader: branch }),
-            react_1.default.createElement("br", null),
-            react_1.default.createElement("strong", null, "UNSOLD ITEMS"),
-            react_1.default.createElement("br", null),
-            react_1.default.createElement("br", null),
-            react_1.default.createElement("strong", null, "Report Date:"),
-            react_1.default.createElement("br", null),
-            react_1.default.createElement("span", null, reportDate),
-            react_1.default.createElement("br", null),
-            react_1.default.createElement("br", null),
-            unsoldItemSummary.length === 0 ? (react_1.default.createElement("div", { className: "py-8 text-center" },
-                react_1.default.createElement("span", null, "No unsold items found"))) : (react_1.default.createElement(antd_1.Table, { columns: columns, dataSource: unsoldItemSummary, pagination: false, rowKey: "name", size: "small", className: "unsold-item-table" })),
-            react_1.default.createElement("br", null),
-            react_1.default.createElement("span", null,
+    return (React.createElement(React.Fragment, null,
+        React.createElement("div", { className: "relative bg-white px-2 pt-2 text-center font-mono text-sm leading-4" },
+            React.createElement(ReceiptHeaderV2, { branchMachine: branchMachine, branchHeader: branch }),
+            React.createElement("br", null),
+            React.createElement("strong", null, "UNSOLD ITEMS"),
+            React.createElement("br", null),
+            React.createElement("br", null),
+            React.createElement("strong", null, "Report Date:"),
+            React.createElement("br", null),
+            React.createElement("span", null, reportDate),
+            React.createElement("br", null),
+            React.createElement("br", null),
+            unsoldItemSummary.length === 0 ? (React.createElement("div", { className: "py-8 text-center" },
+                React.createElement("span", null, "No unsold items found"))) : (React.createElement(Table, { columns: columns, dataSource: unsoldItemSummary, pagination: false, rowKey: "name", size: "small", className: "unsold-item-table" })),
+            React.createElement("br", null),
+            React.createElement("span", null,
                 "Print Details: ",
                 currentDateTime),
-            react_1.default.createElement("br", null),
-            react_1.default.createElement("br", null))));
+            React.createElement("br", null),
+            React.createElement("br", null))));
 };
-exports.UnsoldItemContent = UnsoldItemContent;

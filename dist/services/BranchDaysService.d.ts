@@ -11,7 +11,7 @@ export interface Edit {
 }
 declare const service: {
     retrieveToday: (baseURL?: string) => Promise<BranchDay>;
-    create: (body: Create) => Promise<import("axios").AxiosResponse<BranchDay>>;
-    edit: (body: Edit) => Promise<import("axios").AxiosResponse<BranchDay>>;
+    create: (body: Create) => Promise<import("axios").AxiosResponse<BranchDay, any, {}, any>>;
+    edit: (body: Edit) => Promise<import("axios").AxiosResponse<BranchDay, any, {}, any>>;
 };
 export default service;

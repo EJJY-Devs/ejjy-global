@@ -1,11 +1,7 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.convertParamsToArray = exports.wrapServiceWithCatch = void 0;
-const wrapServiceWithCatch = (service) => {
+export const wrapServiceWithCatch = (service) => {
     return service.catch((e) => Promise.reject(e.errors));
 };
-exports.wrapServiceWithCatch = wrapServiceWithCatch;
-function convertParamsToArray(params) {
+export function convertParamsToArray(params) {
     if (params === undefined) {
         return [];
     }
@@ -16,4 +12,3 @@ function convertParamsToArray(params) {
     })
         .filter(Boolean);
 }
-exports.convertParamsToArray = convertParamsToArray;

@@ -1,7 +1,4 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.printEmployeeCode = void 0;
-const printEmployeeCode = (name, barcode, qrCode) => `
+export const printEmployeeCode = (name, barcode, qrCode) => `
     <div
       style="
         width: 56mm;
@@ -22,4 +19,3 @@ const printEmployeeCode = (name, barcode, qrCode) => `
       <img width="100" style="display: block;" src="${qrCode}" />
     </div>
   `;
-exports.printEmployeeCode = printEmployeeCode;

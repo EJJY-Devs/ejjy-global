@@ -2,7 +2,7 @@ export const wrapServiceWithCatch = (service: Promise<any>) => {
 	return service.catch((e) => Promise.reject(e.errors));
 };
 
-export function convertParamsToArray<T extends Object>(
+export function convertParamsToArray<T extends object>(
 	params: T | undefined,
 ): any {
 	if (params === undefined) {

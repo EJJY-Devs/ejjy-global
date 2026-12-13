@@ -85,11 +85,11 @@ export interface Void {
 declare const service: {
     list: (params: Params, baseURL?: string) => Promise<ListResponseData<Transaction>>;
     retrieve: (id: number | string, baseURL?: string) => Promise<Transaction>;
-    compute: (body: ComputeDiscount) => Promise<import("axios").AxiosResponse<ComputeDiscountResponse>>;
-    pay: (body: Pay) => Promise<import("axios").AxiosResponse<Transaction>>;
-    create: (body: Create) => Promise<import("axios").AxiosResponse<Transaction>>;
-    void: (body: Void) => Promise<import("axios").AxiosResponse<Transaction>>;
-    update: (body: Edit) => Promise<import("axios").AxiosResponse<Transaction>>;
-    delete: (id: number) => Promise<import("axios").AxiosResponse<void>>;
+    compute: (body: ComputeDiscount) => Promise<import("axios").AxiosResponse<ComputeDiscountResponse, any, {}, any>>;
+    pay: (body: Pay) => Promise<import("axios").AxiosResponse<Transaction, any, {}, any>>;
+    create: (body: Create) => Promise<import("axios").AxiosResponse<Transaction, any, {}, any>>;
+    void: (body: Void) => Promise<import("axios").AxiosResponse<Transaction, any, {}, any>>;
+    update: (body: Edit) => Promise<import("axios").AxiosResponse<Transaction, any, {}, any>>;
+    delete: (id: number) => Promise<import("axios").AxiosResponse<void, any, {}, any>>;
 };
 export default service;

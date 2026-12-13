@@ -1,43 +1,36 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.printAdjustmentSlipNative = void 0;
-const utils_1 = require("../../../utils");
-const globals_1 = require("../../../globals");
-const helper_escpos_1 = require("../../helper-escpos");
-const escpos_enum_1 = require("../../utils/escpos.enum");
-const dayjs_1 = __importDefault(require("dayjs"));
-const printAdjustmentSlipNative = ({ adjustmentSlip, }) => [
+import { formatDateTime, formatQuantity, getFullName } from '../../../utils';
+import { EMPTY_CELL } from '../../../globals';
+import { generateItemBlockCommands, generateReceiptHeaderCommandsV2, printCenter, } from '../../helper-escpos';
+import { EscPosCommands } from '../../utils/escpos.enum';
+import dayjs from 'dayjs';
+export const printAdjustmentSlipNative = ({ adjustmentSlip, }) => [
     ...generateAdjustmentSlipContentCommands(adjustmentSlip),
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
 ];
-exports.printAdjustmentSlipNative = printAdjustmentSlipNative;
 const generateAdjustmentSlipContentCommands = (adjustmentSlip) => {
     var _a, _b;
     const commands = [];
     // Header
-    commands.push(...(0, helper_escpos_1.generateReceiptHeaderCommandsV2)({
+    commands.push(...generateReceiptHeaderCommandsV2({
         branchHeader: adjustmentSlip.branch,
         title: 'ADJUSTMENT SLIP',
     }));
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
-    commands.push((0, helper_escpos_1.printCenter)('Datetime Requested:'));
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
-    commands.push((0, helper_escpos_1.printCenter)((0, utils_1.formatDateTime)(adjustmentSlip.datetime_created)));
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+    commands.push(EscPosCommands.LINE_BREAK);
+    commands.push(EscPosCommands.LINE_BREAK);
+    commands.push(printCenter('Datetime Requested:'));
+    commands.push(EscPosCommands.LINE_BREAK);
+    commands.push(printCenter(formatDateTime(adjustmentSlip.datetime_created)));
+    commands.push(EscPosCommands.LINE_BREAK);
     // Details
-    commands.push(...(0, helper_escpos_1.generateItemBlockCommands)([
+    commands.push(...generateItemBlockCommands([
         {
             label: 'Adjustment Slip ID',
-            value: adjustmentSlip.reference_number || globals_1.EMPTY_CELL,
+            value: adjustmentSlip.reference_number || EMPTY_CELL,
         },
         {
             label: 'Branch',
@@ -45,41 +38,41 @@ const generateAdjustmentSlipContentCommands = (adjustmentSlip) => {
         },
         {
             label: 'Encoded By',
-            value: (0, utils_1.getFullName)(adjustmentSlip.encoded_by),
+            value: getFullName(adjustmentSlip.encoded_by),
         },
         {
             label: 'Date & Time Created',
-            value: (0, utils_1.formatDateTime)(adjustmentSlip.datetime_created),
+            value: formatDateTime(adjustmentSlip.datetime_created),
         },
     ]));
-    commands.push((0, helper_escpos_1.printCenter)('----------------------------------------'));
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+    commands.push(printCenter('----------------------------------------'));
+    commands.push(EscPosCommands.LINE_BREAK);
     // Products
     (_b = adjustmentSlip.products) === null || _b === void 0 ? void 0 : _b.forEach((product, index) => {
         var _a, _b, _c, _d;
         const productName = `${(_a = product === null || product === void 0 ? void 0 : product.branch_product) === null || _a === void 0 ? void 0 : _a.product.name}${((_c = (_b = product === null || product === void 0 ? void 0 : product.branch_product) === null || _b === void 0 ? void 0 : _b.product) === null || _c === void 0 ? void 0 : _c.is_vat_exempted) ? ' - VE' : ' - V'}`;
         commands.push(productName);
-        commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
-        const adjustmentText = `${product.adjusted_value >= 0 ? '+' : ''} ${(0, utils_1.formatQuantity)(product.adjusted_value, (_d = product === null || product === void 0 ? void 0 : product.branch_product) === null || _d === void 0 ? void 0 : _d.product)}`;
+        commands.push(EscPosCommands.LINE_BREAK);
+        const adjustmentText = `${product.adjusted_value >= 0 ? '+' : ''} ${formatQuantity(product.adjusted_value, (_d = product === null || product === void 0 ? void 0 : product.branch_product) === null || _d === void 0 ? void 0 : _d.product)}`;
         const reasonText = product.error_remarks && product.error_remarks !== 'N/A'
             ? ` Error - ${product.error_remarks}`
             : ` ${product.remarks && product.remarks !== 'N/A' ? product.remarks : 'Spoilage'}`;
         commands.push(`  ${adjustmentText}${reasonText}`);
-        commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+        commands.push(EscPosCommands.LINE_BREAK);
         if (index < adjustmentSlip.products.length - 1) {
-            commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+            commands.push(EscPosCommands.LINE_BREAK);
         }
     });
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
-    commands.push((0, helper_escpos_1.printCenter)('----------------------------------------'));
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+    commands.push(EscPosCommands.LINE_BREAK);
+    commands.push(printCenter('----------------------------------------'));
+    commands.push(EscPosCommands.LINE_BREAK);
     // Print details
-    commands.push((0, helper_escpos_1.printCenter)(`Print Details: ${(0, dayjs_1.default)().format('MM/DD/YYYY h:mmA')}`));
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+    commands.push(printCenter(`Print Details: ${dayjs().format('MM/DD/YYYY h:mmA')}`));
+    commands.push(EscPosCommands.LINE_BREAK);
     // Overall remarks
     if (adjustmentSlip.remarks) {
-        commands.push((0, helper_escpos_1.printCenter)(`Overall Remarks: ${adjustmentSlip.remarks}`));
-        commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+        commands.push(printCenter(`Overall Remarks: ${adjustmentSlip.remarks}`));
+        commands.push(EscPosCommands.LINE_BREAK);
     }
     return commands;
 };

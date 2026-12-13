@@ -40,7 +40,7 @@ export const getTransactionData = (transaction: Transaction) => {
 		title = salesInvoiceTitles.CHARGE;
 	}
 
-	let fields: Record<string, string | undefined>[] = [];
+	let fields: Record<string, string | undefined>[];
 	if (transaction?.discount_option_additional_fields_values?.length) {
 		const discountOptionFields = JSON.parse(
 			transaction.discount_option_additional_fields_values,

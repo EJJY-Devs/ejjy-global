@@ -36,6 +36,6 @@ export type Edit = {
 };
 declare const service: {
     retrieve: (params?: Params, baseURL?: string, serviceType?: ServiceType) => Promise<SiteSettings>;
-    edit: (id: number, body: Edit, baseURL?: string) => Promise<import("axios").AxiosResponse<any>>;
+    edit: (id: number, body: Edit, baseURL?: string) => Promise<import("axios").AxiosResponse<any, Edit, {}, any>>;
 };
 export default service;

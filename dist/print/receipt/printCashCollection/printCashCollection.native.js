@@ -1,39 +1,32 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.generateCashCollectionContentCommands = exports.printCashCollectionNative = void 0;
-const dayjs_1 = __importDefault(require("dayjs"));
-const utils_1 = require("../../../utils");
-const helper_receipt_1 = require("../../helper-receipt");
-const helper_escpos_1 = require("../../helper-escpos");
-const constants_1 = require("./constants");
-const escpos_enum_1 = require("../../utils/escpos.enum");
-const printCashCollectionNative = ({ cashBreakdown, siteSettings, user, }) => [
-    ...(0, exports.generateCashCollectionContentCommands)(cashBreakdown, siteSettings, user),
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
+import dayjs from 'dayjs';
+import { formatDateTime, formatInPeso } from '../../../utils';
+import { PESO_SIGN } from '../../helper-receipt';
+import { generateReceiptHeaderCommands, generateItemBlockCommands, generateReceiptFooterCommands, } from '../../helper-escpos';
+import { CASH_COLLECTION_VOUCHER_TITLE } from './constants';
+import { EscPosCommands } from '../../utils/escpos.enum';
+export const printCashCollectionNative = ({ cashBreakdown, siteSettings, user, }) => [
+    ...generateCashCollectionContentCommands(cashBreakdown, siteSettings, user),
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
 ];
-exports.printCashCollectionNative = printCashCollectionNative;
-const generateCashCollectionContentCommands = (cashBreakdown, siteSettings, user) => {
+export const generateCashCollectionContentCommands = (cashBreakdown, siteSettings, user) => {
     const metadata = cashBreakdown.cash_collection_metadata;
     const { collector } = metadata;
-    const datetime = (0, utils_1.formatDateTime)(cashBreakdown.datetime_created);
-    const amount = (0, utils_1.formatInPeso)(metadata.amount, helper_receipt_1.PESO_SIGN);
+    const datetime = formatDateTime(cashBreakdown.datetime_created);
+    const amount = formatInPeso(metadata.amount, PESO_SIGN);
     const commands = [];
     // Header
-    commands.push(...(0, helper_escpos_1.generateReceiptHeaderCommands)({
+    commands.push(...generateReceiptHeaderCommands({
         branchMachine: cashBreakdown.branch_machine,
-        title: constants_1.CASH_COLLECTION_VOUCHER_TITLE,
+        title: CASH_COLLECTION_VOUCHER_TITLE,
     }));
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+    commands.push(EscPosCommands.LINE_BREAK);
     // Cash Collection Details
-    commands.push(...(0, helper_escpos_1.generateItemBlockCommands)([
+    commands.push(...generateItemBlockCommands([
         {
             label: 'Collector:',
             value: collector || '',
@@ -47,24 +40,23 @@ const generateCashCollectionContentCommands = (cashBreakdown, siteSettings, user
             value: cashBreakdown.remarks || '',
         },
     ]));
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+    commands.push(EscPosCommands.LINE_BREAK);
     // Footer
-    commands.push(...(0, helper_escpos_1.generateItemBlockCommands)([
+    commands.push(...generateItemBlockCommands([
         {
             label: 'GDT:',
             value: datetime,
         },
         {
             label: 'PDT:',
-            value: (0, utils_1.formatDateTime)((0, dayjs_1.default)(), false),
+            value: formatDateTime(dayjs(), false),
         },
         {
             label: '',
             value: (user === null || user === void 0 ? void 0 : user.employee_id) || '',
         },
     ]));
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
-    commands.push(...(0, helper_escpos_1.generateReceiptFooterCommands)(siteSettings));
+    commands.push(EscPosCommands.LINE_BREAK);
+    commands.push(...generateReceiptFooterCommands(siteSettings));
     return commands;
 };
-exports.generateCashCollectionContentCommands = generateCashCollectionContentCommands;

@@ -1,8 +1,5 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.escPosToHtml = void 0;
-const helper_escpos_1 = require("../helper-escpos");
-const helper_receipt_1 = require("../helper-receipt");
+import { PAPER_CHARACTER_WIDTH } from '../helper-escpos';
+import { appendHtmlElement, RECEIPT_WIDTH_PX } from '../helper-receipt';
 // Renders the ESC/POS command stream a `.native.ts` template sends to the
 // thermal printer as HTML, so a PDF of a document is a replica of its
 // printout instead of a separately maintained `.html.tsx` layout that drifts
@@ -111,7 +108,7 @@ const wrapLine = (line) => {
     let columns = 0;
     line.segments.forEach((segment) => {
         for (const char of segment.text) {
-            if (columns > 0 && columns + segment.scale > helper_escpos_1.PAPER_CHARACTER_WIDTH) {
+            if (columns > 0 && columns + segment.scale > PAPER_CHARACTER_WIDTH) {
                 wrapped.push({ align: line.align, segments: [] });
                 columns = 0;
             }
@@ -152,7 +149,7 @@ const renderLine = (line) => {
  * thermal printer prints it. Pair it with usePdf's `continuousPage` so a long
  * document stays on one page, like the printed roll.
  */
-const escPosToHtml = (commands, { widthPx = helper_receipt_1.RECEIPT_WIDTH_PX } = {}) => {
+export const escPosToHtml = (commands, { widthPx = RECEIPT_WIDTH_PX } = {}) => {
     const lines = parseCommands(commands).reduce((wrapped, line) => wrapped.concat(wrapLine(line)), []);
     // Templates end with blank feeds that push the paper past the cutter; in
     // a PDF they would only add empty space or an empty page.
@@ -163,9 +160,8 @@ const escPosToHtml = (commands, { widthPx = helper_receipt_1.RECEIPT_WIDTH_PX } 
     // style appendHtmlElement adds. That style still sizes `.container > div`
     // where it does apply, so the fixed-width receipt grid sits one level
     // deeper and is centered within it.
-    const data = `<div class="container" style="width: ${widthPx}px;"><div><div style="width: ${helper_escpos_1.PAPER_CHARACTER_WIDTH}ch; margin: 0 auto; font-family: 'Courier New', Courier, monospace; font-size: ${FONT_SIZE_PX}px; white-space: pre; color: #000;">${lines
+    const data = `<div class="container" style="width: ${widthPx}px;"><div><div style="width: ${PAPER_CHARACTER_WIDTH}ch; margin: 0 auto; font-family: 'Courier New', Courier, monospace; font-size: ${FONT_SIZE_PX}px; white-space: pre; color: #000;">${lines
         .map(renderLine)
         .join('')}</div></div></div>`;
-    return (0, helper_receipt_1.appendHtmlElement)(data, widthPx);
+    return appendHtmlElement(data, widthPx);
 };
-exports.escPosToHtml = escPosToHtml;

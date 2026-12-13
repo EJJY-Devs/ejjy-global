@@ -1,27 +1,3 @@
-"use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || function (mod) {
-    if (mod && mod.__esModule) return mod;
-    var result = {};
-    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-    __setModuleDefault(result, mod);
-    return result;
-};
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -31,22 +7,20 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.AuthorizationModal = void 0;
-const antd_1 = require("antd");
-const formik_1 = require("formik");
-const react_1 = __importStar(require("react"));
-const Yup = __importStar(require("yup"));
-const hooks_1 = require("../../../hooks");
-const utils_1 = require("../../../utils");
-const elements_1 = require("../../elements");
-const RequestErrors_1 = require("../../RequestErrors");
-const AuthorizationModal = ({ baseURL, title = 'Authorization', description = 'Authorize', branchMachineId, branchId, userTypes = [], style, onSuccess, onCancel, }) => {
-    const { mutateAsync: authenticateUser, isLoading: isAuthenticating, error: authenticateUserError, } = (0, hooks_1.useUserAuthenticate)(undefined, baseURL);
+import { Button, Col, Input, Modal, Row, Space, Typography, } from 'antd';
+import { ErrorMessage, Form, Formik } from 'formik';
+import React, { useEffect, useRef } from 'react';
+import * as Yup from 'yup';
+import { useUserAuthenticate } from '../../../hooks';
+import { convertIntoArray } from '../../../utils';
+import { FieldError } from '../../elements';
+import { RequestErrors } from '../../RequestErrors';
+export const AuthorizationModal = ({ baseURL, title = 'Authorization', description = 'Authorize', branchMachineId, branchId, userTypes = [], style, onSuccess, onCancel, }) => {
+    const { mutateAsync: authenticateUser, isLoading: isAuthenticating, error: authenticateUserError, } = useUserAuthenticate(undefined, baseURL);
     // REFS
-    const pinRef = (0, react_1.useRef)(null);
+    const pinRef = useRef(null);
     // METHODS
-    (0, react_1.useEffect)(() => {
+    useEffect(() => {
         if (pinRef && pinRef.current) {
             setTimeout(() => {
                 var _a;
@@ -72,8 +46,8 @@ const AuthorizationModal = ({ baseURL, title = 'Authorization', description = 'A
                 .matches(/^\d+$/, 'PIN must contain only numbers'),
         }),
     };
-    return (react_1.default.createElement(antd_1.Modal, { footer: null, title: title, centered: true, closable: true, open: true, width: 350, style: style, onCancel: onCancel },
-        react_1.default.createElement(formik_1.Formik, { key: "pin", initialValues: pinFormDetails.defaultValues, validationSchema: pinFormDetails.schema, onSubmit: (values, { setFieldError }) => __awaiter(void 0, void 0, void 0, function* () {
+    return (React.createElement(Modal, { footer: null, title: title, centered: true, closable: true, open: true, width: 350, style: style, onCancel: onCancel },
+        React.createElement(Formik, { key: "pin", initialValues: pinFormDetails.defaultValues, validationSchema: pinFormDetails.schema, onSubmit: (values_1, _a) => __awaiter(void 0, [values_1, _a], void 0, function* (values, { setFieldError }) {
                 const response = yield authenticateUser(values);
                 if (response.status !== 200) {
                     setFieldError('pin', 'Incorrect credentials.');
@@ -85,20 +59,19 @@ const AuthorizationModal = ({ baseURL, title = 'Authorization', description = 'A
                     return;
                 }
                 onSuccess === null || onSuccess === void 0 ? void 0 : onSuccess(response.data);
-            }) }, ({ values, setFieldValue }) => (react_1.default.createElement(formik_1.Form, null,
-            react_1.default.createElement(antd_1.Row, { gutter: [16, 16] },
-                react_1.default.createElement(antd_1.Col, { span: 24 },
-                    react_1.default.createElement(antd_1.Typography.Text, null, "PIN"),
-                    react_1.default.createElement(antd_1.Input.Password, { maxLength: 6, placeholder: "Enter PIN", size: "middle", ref: pinRef, value: values.pin, onChange: (e) => {
+            }) }, ({ values, setFieldValue }) => (React.createElement(Form, null,
+            React.createElement(Row, { gutter: [16, 16] },
+                React.createElement(Col, { span: 24 },
+                    React.createElement(Typography.Text, null, "PIN"),
+                    React.createElement(Input.Password, { maxLength: 6, placeholder: "Enter PIN", size: "middle", ref: pinRef, value: values.pin, onChange: (e) => {
                             // Only allow numbers
                             const value = e.target.value.replace(/\D/g, '');
                             setFieldValue('pin', value);
                         } }),
-                    react_1.default.createElement(formik_1.ErrorMessage, { name: "pin", render: (error) => react_1.default.createElement(elements_1.FieldError, { message: error }) }),
-                    react_1.default.createElement(RequestErrors_1.RequestErrors, { errors: (0, utils_1.convertIntoArray)(authenticateUserError === null || authenticateUserError === void 0 ? void 0 : authenticateUserError.errors) })),
-                react_1.default.createElement(antd_1.Col, { span: 24 },
-                    react_1.default.createElement(antd_1.Space, { className: "w-full justify-end" },
-                        react_1.default.createElement(antd_1.Button, { disabled: isAuthenticating, size: "middle", onClick: onCancel }, "Cancel"),
-                        react_1.default.createElement(antd_1.Button, { htmlType: "submit", loading: isAuthenticating, type: "primary", size: "middle" }, "Authorize")))))))));
+                    React.createElement(ErrorMessage, { name: "pin", render: (error) => React.createElement(FieldError, { message: error }) }),
+                    React.createElement(RequestErrors, { errors: convertIntoArray(authenticateUserError === null || authenticateUserError === void 0 ? void 0 : authenticateUserError.errors) })),
+                React.createElement(Col, { span: 24 },
+                    React.createElement(Space, { className: "w-full justify-end" },
+                        React.createElement(Button, { disabled: isAuthenticating, size: "middle", onClick: onCancel }, "Cancel"),
+                        React.createElement(Button, { htmlType: "submit", loading: isAuthenticating, type: "primary", size: "middle" }, "Authorize")))))))));
 };
-exports.AuthorizationModal = AuthorizationModal;

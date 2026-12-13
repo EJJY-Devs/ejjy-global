@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,31 +7,24 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.isDualType = exports.isUserFromBranch = exports.getDiscountFields = exports.showErrorMessages = exports.authorization = exports.filterOption = exports.getOrderSlipStatusBranchManagerText = exports.getProductCode = exports.getRequestor = exports.getTransactionStatusDescription = exports.getTaxTypeDescription = exports.getInvoiceType = exports.getModeOfPaymentDescription = exports.getAttendanceLogDescription = exports.getCashBreakdownTypeDescription = exports.getUserTypeDescription = exports.getKeyDownCombination = exports.getFullName = exports.getSubtotal = void 0;
-const antd_1 = require("antd");
-const lodash_1 = __importDefault(require("lodash"));
-const react_1 = __importDefault(require("react"));
-const globals_1 = require("../globals");
-const services_1 = require("../services");
+import { Input, Modal, Space, Typography, message } from 'antd';
+import _ from 'lodash';
+import React from 'react';
+import { EMPTY_CELL, OSDRStatus, attendanceCategories, cashBreakdownCategories, cashBreakdownTypes, orderSlipStatus, paymentTypes, specialDiscountCodes, transactionStatuses, userTypes, invoiceTypes, } from '../globals';
+import { UsersService } from '../services';
 // Getters
-const getSubtotal = (products) => {
+export const getSubtotal = (products) => {
     let amount = 0;
     products.forEach(({ price_per_piece, quantity }) => {
         amount += Number(price_per_piece) * Number(quantity);
     });
     return amount;
 };
-exports.getSubtotal = getSubtotal;
-const getFullName = (user) => {
+export const getFullName = (user) => {
     const name = [user === null || user === void 0 ? void 0 : user.first_name, user === null || user === void 0 ? void 0 : user.middle_name, user === null || user === void 0 ? void 0 : user.last_name].filter(Boolean);
     return name.join(' ');
 };
-exports.getFullName = getFullName;
-const getKeyDownCombination = (keyboardEvent) => {
+export const getKeyDownCombination = (keyboardEvent) => {
     let firstKey = '';
     if (keyboardEvent === null || keyboardEvent === void 0 ? void 0 : keyboardEvent.altKey) {
         firstKey = 'alt+';
@@ -48,71 +40,67 @@ const getKeyDownCombination = (keyboardEvent) => {
     }
     return firstKey + (keyboardEvent === null || keyboardEvent === void 0 ? void 0 : keyboardEvent.key);
 };
-exports.getKeyDownCombination = getKeyDownCombination;
-const getUserTypeDescription = (userType) => {
+export const getUserTypeDescription = (userType) => {
     switch (userType) {
-        case globals_1.userTypes.ADMIN:
+        case userTypes.ADMIN:
             return 'Admin';
-        case globals_1.userTypes.BRANCH_MANAGER:
+        case userTypes.BRANCH_MANAGER:
             return 'Branch Manager';
-        case globals_1.userTypes.BRANCH_PERSONNEL:
+        case userTypes.BRANCH_PERSONNEL:
             return 'Branch Personnel';
-        case globals_1.userTypes.OFFICE_MANAGER:
+        case userTypes.OFFICE_MANAGER:
             return 'Office Manager';
         default:
             return '';
     }
 };
-exports.getUserTypeDescription = getUserTypeDescription;
-const getCashBreakdownTypeDescription = (category, type) => {
+export const getCashBreakdownTypeDescription = (category, type) => {
     let description = '';
-    if (category === globals_1.cashBreakdownCategories.CASH_BREAKDOWN) {
+    if (category === cashBreakdownCategories.CASH_BREAKDOWN) {
         switch (type) {
-            case globals_1.cashBreakdownTypes.START_SESSION:
+            case cashBreakdownTypes.START_SESSION:
                 description = 'Opening Fund';
                 break;
-            case globals_1.cashBreakdownTypes.MID_SESSION:
+            case cashBreakdownTypes.MID_SESSION:
                 description = 'Cash Collection';
                 break;
-            case globals_1.cashBreakdownTypes.END_SESSION:
+            case cashBreakdownTypes.END_SESSION:
                 description = 'Cash in Drawer';
                 break;
             default:
                 description = '';
         }
     }
-    else if (category === globals_1.cashBreakdownCategories.CASH_IN) {
+    else if (category === cashBreakdownCategories.CASH_IN) {
         description = 'Cash In';
     }
-    else if (category === globals_1.cashBreakdownCategories.PRINT_ONLY) {
+    else if (category === cashBreakdownCategories.PRINT_ONLY) {
         description = 'Cash Drawer';
     }
-    else if (category === globals_1.cashBreakdownCategories.CASH_OUT) {
+    else if (category === cashBreakdownCategories.CASH_OUT) {
         description = 'Cash Out';
     }
     return description;
 };
-exports.getCashBreakdownTypeDescription = getCashBreakdownTypeDescription;
-const getAttendanceLogDescription = (category, type) => {
+export const getAttendanceLogDescription = (category, type) => {
     let description = '';
-    if (category === globals_1.attendanceCategories.ATTENDANCE) {
+    if (category === attendanceCategories.ATTENDANCE) {
         description = 'Clock';
     }
-    else if (category === globals_1.attendanceCategories.TRACKER) {
+    else if (category === attendanceCategories.TRACKER) {
         description = 'Time';
     }
-    return `${description} ${lodash_1.default.upperFirst(type)}`;
+    return `${description} ${_.upperFirst(type)}`;
 };
-exports.getAttendanceLogDescription = getAttendanceLogDescription;
-const getModeOfPaymentDescription = (modeOfPayment) => {
+export const getModeOfPaymentDescription = (modeOfPayment) => {
     let description;
-    if (modeOfPayment === globals_1.paymentTypes.CASH) {
+    if (modeOfPayment === paymentTypes.CASH) {
         description = 'Cash';
     }
-    else if (modeOfPayment === globals_1.paymentTypes.CREDIT) {
+    else if (modeOfPayment === paymentTypes.CREDIT) {
         description = 'Charge';
     }
-    else if (modeOfPayment === globals_1.paymentTypes.CHECK) {
+    else if (modeOfPayment === paymentTypes.CHECK) {
         description = 'Check';
     }
     else {
@@ -120,10 +108,9 @@ const getModeOfPaymentDescription = (modeOfPayment) => {
     }
     return description;
 };
-exports.getModeOfPaymentDescription = getModeOfPaymentDescription;
-const getInvoiceType = (invoiceType) => {
+export const getInvoiceType = (invoiceType) => {
     let description;
-    if (invoiceType === globals_1.invoiceTypes.SALES_INVOICE) {
+    if (invoiceType === invoiceTypes.SALES_INVOICE) {
         description = 'Cash';
     }
     else {
@@ -131,8 +118,7 @@ const getInvoiceType = (invoiceType) => {
     }
     return description;
 };
-exports.getInvoiceType = getInvoiceType;
-const getTaxTypeDescription = (taxType) => {
+export const getTaxTypeDescription = (taxType) => {
     let data = '';
     if (taxType === 'VAT') {
         data = 'VAT REG TIN';
@@ -142,66 +128,62 @@ const getTaxTypeDescription = (taxType) => {
     }
     return data;
 };
-exports.getTaxTypeDescription = getTaxTypeDescription;
-const getTransactionStatusDescription = (status) => {
+export const getTransactionStatusDescription = (status) => {
     switch (status) {
-        case globals_1.transactionStatuses.NEW: {
+        case transactionStatuses.NEW: {
             return 'New';
         }
-        case globals_1.transactionStatuses.FULLY_PAID: {
+        case transactionStatuses.FULLY_PAID: {
             return 'Fully Paid';
         }
-        case globals_1.transactionStatuses.QUEUE: {
+        case transactionStatuses.QUEUE: {
             return 'Hold';
         }
-        case globals_1.transactionStatuses.VOID_CANCELLED: {
+        case transactionStatuses.VOID_CANCELLED: {
             return 'Void Cancelled';
         }
-        case globals_1.transactionStatuses.VOID_EDITED: {
+        case transactionStatuses.VOID_EDITED: {
             return 'Edited';
         }
-        case globals_1.transactionStatuses.CANCELLED: {
+        case transactionStatuses.CANCELLED: {
             return 'Cancelled';
         }
         default: {
-            return globals_1.EMPTY_CELL;
+            return EMPTY_CELL;
         }
     }
 };
-exports.getTransactionStatusDescription = getTransactionStatusDescription;
-const getRequestor = (requisitionSlip) => {
+export const getRequestor = (requisitionSlip) => {
     const user = (requisitionSlip === null || requisitionSlip === void 0 ? void 0 : requisitionSlip.authorizer) || {};
     const data = [];
     if (user) {
-        data.push((0, exports.getFullName)(user));
+        data.push(getFullName(user));
     }
     if (user.branch) {
         data.push(user.branch.name);
     }
     return data.join(' - ');
 };
-exports.getRequestor = getRequestor;
-const getProductCode = (product) => (product === null || product === void 0 ? void 0 : product.barcode) ||
+export const getProductCode = (product) => (product === null || product === void 0 ? void 0 : product.barcode) ||
     (product === null || product === void 0 ? void 0 : product.selling_barcode) ||
     (product === null || product === void 0 ? void 0 : product.textcode) ||
-    globals_1.EMPTY_CELL;
-exports.getProductCode = getProductCode;
-const getOrderSlipStatusBranchManagerText = (status, percentage, osdrStatus) => {
+    EMPTY_CELL;
+export const getOrderSlipStatusBranchManagerText = (status, percentage, osdrStatus) => {
     switch (status) {
-        case globals_1.orderSlipStatus.PREPARING: {
+        case orderSlipStatus.PREPARING: {
             return `Preparing (${percentage}%)`;
         }
-        case globals_1.orderSlipStatus.PREPARED: {
+        case orderSlipStatus.PREPARED: {
             return 'Prepared';
         }
-        case globals_1.orderSlipStatus.DELIVERED: {
+        case orderSlipStatus.DELIVERED: {
             return 'Delivered';
         }
-        case globals_1.orderSlipStatus.RECEIVED: {
-            if (osdrStatus === globals_1.OSDRStatus.DONE) {
+        case orderSlipStatus.RECEIVED: {
+            if (osdrStatus === OSDRStatus.DONE) {
                 return 'Received (Done)';
             }
-            if (osdrStatus === globals_1.OSDRStatus.ERROR) {
+            if (osdrStatus === OSDRStatus.ERROR) {
                 return 'Received (Error)';
             }
             return 'Received';
@@ -210,32 +192,30 @@ const getOrderSlipStatusBranchManagerText = (status, percentage, osdrStatus) => 
             return '';
     }
 };
-exports.getOrderSlipStatusBranchManagerText = getOrderSlipStatusBranchManagerText;
 // Others
-const filterOption = (input, option) => {
+export const filterOption = (input, option) => {
     if (option === null || option === void 0 ? void 0 : option.children) {
         return (option.children.toString().toLowerCase().indexOf(input.toLowerCase()) >= 0);
     }
     return false;
 };
-exports.filterOption = filterOption;
-const authorization = ({ title = 'Authorization', description = 'Authorize', userTypes = [], onSuccess, }) => {
+export const authorization = ({ title = 'Authorization', description = 'Authorize', userTypes = [], onSuccess, }) => {
     let username = '';
     let password = '';
-    antd_1.Modal.confirm({
+    Modal.confirm({
         title,
         centered: true,
         className: 'Modal__hasFooter',
         okText: 'Submit',
-        content: (react_1.default.createElement(antd_1.Space, { className: "w-full", direction: "vertical" },
-            react_1.default.createElement(react_1.default.Fragment, null,
-                react_1.default.createElement(antd_1.Typography.Text, null, "Username"),
-                react_1.default.createElement(antd_1.Input, { onChange: (event) => {
+        content: (React.createElement(Space, { className: "w-full", direction: "vertical" },
+            React.createElement(React.Fragment, null,
+                React.createElement(Typography.Text, null, "Username"),
+                React.createElement(Input, { onChange: (event) => {
                         username = event.target.value.trim();
                     } })),
-            react_1.default.createElement(react_1.default.Fragment, null,
-                react_1.default.createElement(antd_1.Typography.Text, null, "Password"),
-                react_1.default.createElement(antd_1.Input.Password, { onChange: (event) => {
+            React.createElement(React.Fragment, null,
+                React.createElement(Typography.Text, null, "Password"),
+                React.createElement(Input.Password, { onChange: (event) => {
                         password = event.target.value.trim();
                     } })))),
         onOk: (close) => __awaiter(void 0, void 0, void 0, function* () {
@@ -244,7 +224,7 @@ const authorization = ({ title = 'Authorization', description = 'Authorize', use
                 if (!username || !password) {
                     throw new Error('Please input username and password.');
                 }
-                const response = yield services_1.UsersService.authenticateAnAction({
+                const response = yield UsersService.authenticateAnAction({
                     login: username,
                     password,
                     description,
@@ -260,7 +240,7 @@ const authorization = ({ title = 'Authorization', description = 'Authorize', use
                 close();
             }
             catch (err) {
-                let errorMessage = '';
+                let errorMessage;
                 if (err instanceof Error) {
                     errorMessage = err.message;
                 }
@@ -269,61 +249,56 @@ const authorization = ({ title = 'Authorization', description = 'Authorize', use
                 }
                 console.log(err);
                 if (errorMessage) {
-                    antd_1.message.error(errorMessage);
+                    message.error(errorMessage);
                 }
                 return Promise.reject(true);
             }
         }),
     });
 };
-exports.authorization = authorization;
-const showErrorMessages = (errors) => {
+export const showErrorMessages = (errors) => {
     if (typeof errors === 'string' && errors.length > 0) {
-        antd_1.message.error(errors);
+        message.error(errors);
     }
     else if (Array.isArray(errors) && errors.length > 0) {
-        errors.forEach((error) => antd_1.message.error(error));
+        errors.forEach((error) => message.error(error));
     }
 };
-exports.showErrorMessages = showErrorMessages;
-const getDiscountFields = (discountCode, fieldsJSON) => {
+export const getDiscountFields = (discountCode, fieldsJSON) => {
     const fields = JSON.parse(fieldsJSON);
     const lowerDiscountCode = discountCode.toLowerCase();
     if (lowerDiscountCode ===
-        globals_1.specialDiscountCodes.NATIONAL_ATHLETES_AND_COACHES.toLowerCase()) {
+        specialDiscountCodes.NATIONAL_ATHLETES_AND_COACHES.toLowerCase()) {
         return {
-            id: (fields === null || fields === void 0 ? void 0 : fields['PNSTM ID']) || globals_1.EMPTY_CELL,
-            coach: (fields === null || fields === void 0 ? void 0 : fields['Name']) || globals_1.EMPTY_CELL,
+            id: (fields === null || fields === void 0 ? void 0 : fields['PNSTM ID']) || EMPTY_CELL,
+            coach: (fields === null || fields === void 0 ? void 0 : fields['Name']) || EMPTY_CELL,
         };
     }
-    else if (lowerDiscountCode === globals_1.specialDiscountCodes.SOLO_PARENTS.toLowerCase()) {
+    else if (lowerDiscountCode === specialDiscountCodes.SOLO_PARENTS.toLowerCase()) {
         return {
-            id: (fields === null || fields === void 0 ? void 0 : fields['SPIC No.']) || globals_1.EMPTY_CELL,
-            name: (fields === null || fields === void 0 ? void 0 : fields['Name of Parent']) || globals_1.EMPTY_CELL,
-            childName: (fields === null || fields === void 0 ? void 0 : fields['Name of Child']) || globals_1.EMPTY_CELL,
-            childBirthdate: (fields === null || fields === void 0 ? void 0 : fields['Birth Date of Child']) || globals_1.EMPTY_CELL,
-            childAge: (fields === null || fields === void 0 ? void 0 : fields['Age of Child']) || globals_1.EMPTY_CELL,
+            id: (fields === null || fields === void 0 ? void 0 : fields['SPIC No.']) || EMPTY_CELL,
+            name: (fields === null || fields === void 0 ? void 0 : fields['Name of Parent']) || EMPTY_CELL,
+            childName: (fields === null || fields === void 0 ? void 0 : fields['Name of Child']) || EMPTY_CELL,
+            childBirthdate: (fields === null || fields === void 0 ? void 0 : fields['Birth Date of Child']) || EMPTY_CELL,
+            childAge: (fields === null || fields === void 0 ? void 0 : fields['Age of Child']) || EMPTY_CELL,
         };
     }
-    else if (lowerDiscountCode === globals_1.specialDiscountCodes.SENIOR_CITIZEN.toLowerCase()) {
+    else if (lowerDiscountCode === specialDiscountCodes.SENIOR_CITIZEN.toLowerCase()) {
         return {
-            name: (fields === null || fields === void 0 ? void 0 : fields['Name']) || globals_1.EMPTY_CELL,
-            id: (fields === null || fields === void 0 ? void 0 : fields['ID no.']) || globals_1.EMPTY_CELL,
-            tin: (fields === null || fields === void 0 ? void 0 : fields['TIN']) || globals_1.EMPTY_CELL,
+            name: (fields === null || fields === void 0 ? void 0 : fields['Name']) || EMPTY_CELL,
+            id: (fields === null || fields === void 0 ? void 0 : fields['ID no.']) || EMPTY_CELL,
+            tin: (fields === null || fields === void 0 ? void 0 : fields['TIN']) || EMPTY_CELL,
         };
     }
     else if (lowerDiscountCode ===
-        globals_1.specialDiscountCodes.PERSONS_WITH_DISABILITY.toLowerCase()) {
+        specialDiscountCodes.PERSONS_WITH_DISABILITY.toLowerCase()) {
         return {
-            name: (fields === null || fields === void 0 ? void 0 : fields['Name']) || globals_1.EMPTY_CELL,
-            id: (fields === null || fields === void 0 ? void 0 : fields['ID no.']) || globals_1.EMPTY_CELL,
-            tin: (fields === null || fields === void 0 ? void 0 : fields['TIN']) || globals_1.EMPTY_CELL,
+            name: (fields === null || fields === void 0 ? void 0 : fields['Name']) || EMPTY_CELL,
+            id: (fields === null || fields === void 0 ? void 0 : fields['ID no.']) || EMPTY_CELL,
+            tin: (fields === null || fields === void 0 ? void 0 : fields['TIN']) || EMPTY_CELL,
         };
     }
 };
-exports.getDiscountFields = getDiscountFields;
 // Others
-const isUserFromBranch = (userType) => [globals_1.userTypes.BRANCH_MANAGER, globals_1.userTypes.BRANCH_PERSONNEL].includes(userType);
-exports.isUserFromBranch = isUserFromBranch;
-const isDualType = (product) => product.barcode && product.selling_barcode;
-exports.isDualType = isDualType;
+export const isUserFromBranch = (userType) => [userTypes.BRANCH_MANAGER, userTypes.BRANCH_PERSONNEL].includes(userType);
+export const isDualType = (product) => product.barcode && product.selling_barcode;

@@ -37,8 +37,8 @@ interface RedeemPoints {
 declare const service: {
     list: (params: Params, baseURL?: string, serviceType?: ServiceType) => Promise<ListResponseData<Account>>;
     retrieve: (id: number, baseURL?: string) => Promise<Account>;
-    create: (body: Modify, baseURL: string) => Promise<import("axios").AxiosResponse<any>>;
-    edit: (id: number, body: Modify, baseURL: string) => Promise<import("axios").AxiosResponse<any>>;
-    redeemPoints: (id: number, body: RedeemPoints, baseURL: string) => Promise<import("axios").AxiosResponse<any>>;
+    create: (body: Modify, baseURL: string) => Promise<import("axios").AxiosResponse<any, Modify, {}, any>>;
+    edit: (id: number, body: Modify, baseURL: string) => Promise<import("axios").AxiosResponse<any, Modify, {}, any>>;
+    redeemPoints: (id: number, body: RedeemPoints, baseURL: string) => Promise<import("axios").AxiosResponse<any, RedeemPoints, {}, any>>;
 };
 export default service;

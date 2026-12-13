@@ -335,12 +335,12 @@ export const authorization = ({
 				onSuccess();
 				close();
 			} catch (err: any) {
-				let errorMessage = '';
+				let errorMessage: string;
 
 				if (err instanceof Error) {
 					errorMessage = err.message;
 				} else {
-					errorMessage = (err as AxiosError).response?.data;
+					errorMessage = (err as AxiosError<any>).response?.data;
 				}
 
 				console.log(err);

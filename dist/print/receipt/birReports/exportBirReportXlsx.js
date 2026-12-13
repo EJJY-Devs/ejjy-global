@@ -1,8 +1,5 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.exportBirReportSPXlsx = exports.exportBirReportNAACXlsx = exports.exportBirReportSCXlsx = exports.exportBirReportPWDXlsx = exports.exportBirReportXlsx = void 0;
-const birReportHelper_1 = require("./birReportHelper");
-const birReportXlsxHelper_1 = require("./birReportXlsxHelper");
+import { BIR_REPORT_TITLES, getBirHeaderDetails, getBirNaacRows, getBirPwdRows, getBirSalesSummaryRows, getBirSeniorRows, getBirSoloParentRows, } from './birReportHelper';
+import { buildBirReportXlsx, toExcelDate, toExcelDateOrText, toExcelIntegerOrText, } from './birReportXlsxHelper';
 const DATE_WIDTH = 14;
 const AMOUNT_WIDTH = 18;
 const ID_WIDTH = 20;
@@ -16,7 +13,7 @@ const amountColumn = (value, total = true) => ({
 // BIR Sales Summary (E1). Column order mirrors the table in printBirReport.
 const salesSummaryAmount = (key, total = true) => amountColumn((row) => row.amounts[key], total);
 const salesSummaryColumns = [
-    { type: 'date', width: DATE_WIDTH, value: (row) => (0, birReportXlsxHelper_1.toExcelDate)(row.date) },
+    { type: 'date', width: DATE_WIDTH, value: (row) => toExcelDate(row.date) },
     { type: 'text', width: ID_WIDTH, value: (row) => row.beginningOrNumber },
     { type: 'text', width: ID_WIDTH, value: (row) => row.endingOrNumber },
     // Running balances are not additive, so they get no totals.
@@ -94,19 +91,18 @@ const salesSummaryHeaderRows = [
         { label: 'Others' },
     ],
 ];
-const exportBirReportXlsx = (birReports, siteSettings, user, branchMachine) => (0, birReportXlsxHelper_1.buildBirReportXlsx)({
+export const exportBirReportXlsx = (birReports, siteSettings, user, branchMachine) => buildBirReportXlsx({
     sheetName: 'BIR Sales Summary',
-    title: birReportHelper_1.BIR_REPORT_TITLES.SALES_SUMMARY,
-    headerDetails: (0, birReportHelper_1.getBirHeaderDetails)(siteSettings, user, branchMachine),
+    title: BIR_REPORT_TITLES.SALES_SUMMARY,
+    headerDetails: getBirHeaderDetails(siteSettings, user, branchMachine),
     headerRows: salesSummaryHeaderRows,
     columns: salesSummaryColumns,
-    rows: (0, birReportHelper_1.getBirSalesSummaryRows)(birReports),
+    rows: getBirSalesSummaryRows(birReports),
     getRowDate: (row) => row.date,
 });
-exports.exportBirReportXlsx = exportBirReportXlsx;
 // SC and PWD share one layout.
 const seniorPwdColumns = [
-    { type: 'date', width: DATE_WIDTH, value: (row) => (0, birReportXlsxHelper_1.toExcelDate)(row.date) },
+    { type: 'date', width: DATE_WIDTH, value: (row) => toExcelDate(row.date) },
     { type: 'text', width: NAME_WIDTH, value: (row) => row.name },
     { type: 'text', width: ID_WIDTH, value: (row) => row.id },
     { type: 'text', width: ID_WIDTH, value: (row) => row.tin },
@@ -133,30 +129,28 @@ const seniorPwdHeaderRows = (nameLabel, idLabel, tinLabel) => [
     ],
     [{ label: '5%' }, { label: '20%' }],
 ];
-const exportBirReportPWDXlsx = (transactions, siteSettings, user, branchMachine) => (0, birReportXlsxHelper_1.buildBirReportXlsx)({
+export const exportBirReportPWDXlsx = (transactions, siteSettings, user, branchMachine) => buildBirReportXlsx({
     sheetName: 'PWD Sales Book',
-    title: birReportHelper_1.BIR_REPORT_TITLES.PWD,
-    headerDetails: (0, birReportHelper_1.getBirHeaderDetails)(siteSettings, user, branchMachine),
+    title: BIR_REPORT_TITLES.PWD,
+    headerDetails: getBirHeaderDetails(siteSettings, user, branchMachine),
     headerRows: seniorPwdHeaderRows('Name of Person with Disability (PWD)', 'PWD ID No.', 'PWD TIN'),
     columns: seniorPwdColumns,
-    rows: (0, birReportHelper_1.getBirPwdRows)(transactions),
+    rows: getBirPwdRows(transactions),
     getRowDate: (row) => row.date,
 });
-exports.exportBirReportPWDXlsx = exportBirReportPWDXlsx;
-const exportBirReportSCXlsx = (transactions, siteSettings, user, branchMachine) => (0, birReportXlsxHelper_1.buildBirReportXlsx)({
+export const exportBirReportSCXlsx = (transactions, siteSettings, user, branchMachine) => buildBirReportXlsx({
     sheetName: 'SC Sales Book',
-    title: birReportHelper_1.BIR_REPORT_TITLES.SC,
-    headerDetails: (0, birReportHelper_1.getBirHeaderDetails)(siteSettings, user, branchMachine),
+    title: BIR_REPORT_TITLES.SC,
+    headerDetails: getBirHeaderDetails(siteSettings, user, branchMachine),
     headerRows: seniorPwdHeaderRows('Name of Senior Citizen (SC)', 'OSCA ID No./ SC ID No.', 'SC TIN'),
     columns: seniorPwdColumns,
-    rows: (0, birReportHelper_1.getBirSeniorRows)(transactions),
+    rows: getBirSeniorRows(transactions),
     getRowDate: (row) => row.date,
 });
-exports.exportBirReportSCXlsx = exportBirReportSCXlsx;
-const exportBirReportNAACXlsx = (transactions, siteSettings, user, branchMachine) => (0, birReportXlsxHelper_1.buildBirReportXlsx)({
+export const exportBirReportNAACXlsx = (transactions, siteSettings, user, branchMachine) => buildBirReportXlsx({
     sheetName: 'NAAC Sales Book',
-    title: birReportHelper_1.BIR_REPORT_TITLES.NAAC,
-    headerDetails: (0, birReportHelper_1.getBirHeaderDetails)(siteSettings, user, branchMachine),
+    title: BIR_REPORT_TITLES.NAAC,
+    headerDetails: getBirHeaderDetails(siteSettings, user, branchMachine),
     headerRows: [
         [
             { label: 'Date' },
@@ -172,7 +166,7 @@ const exportBirReportNAACXlsx = (transactions, siteSettings, user, branchMachine
         {
             type: 'date',
             width: DATE_WIDTH,
-            value: (row) => (0, birReportXlsxHelper_1.toExcelDate)(row.date),
+            value: (row) => toExcelDate(row.date),
         },
         { type: 'text', width: NAME_WIDTH, value: (row) => row.coach },
         { type: 'text', width: ID_WIDTH, value: (row) => row.id },
@@ -181,14 +175,13 @@ const exportBirReportNAACXlsx = (transactions, siteSettings, user, branchMachine
         amountColumn((row) => row.discount),
         amountColumn((row) => row.netSales),
     ],
-    rows: (0, birReportHelper_1.getBirNaacRows)(transactions),
+    rows: getBirNaacRows(transactions),
     getRowDate: (row) => row.date,
 });
-exports.exportBirReportNAACXlsx = exportBirReportNAACXlsx;
-const exportBirReportSPXlsx = (transactions, siteSettings, user, branchMachine) => (0, birReportXlsxHelper_1.buildBirReportXlsx)({
+export const exportBirReportSPXlsx = (transactions, siteSettings, user, branchMachine) => buildBirReportXlsx({
     sheetName: 'SP Sales Book',
-    title: birReportHelper_1.BIR_REPORT_TITLES.SP,
-    headerDetails: (0, birReportHelper_1.getBirHeaderDetails)(siteSettings, user, branchMachine),
+    title: BIR_REPORT_TITLES.SP,
+    headerDetails: getBirHeaderDetails(siteSettings, user, branchMachine),
     headerRows: [
         [
             { label: 'Date' },
@@ -207,7 +200,7 @@ const exportBirReportSPXlsx = (transactions, siteSettings, user, branchMachine) 
         {
             type: 'date',
             width: DATE_WIDTH,
-            value: (row) => (0, birReportXlsxHelper_1.toExcelDate)(row.date),
+            value: (row) => toExcelDate(row.date),
         },
         { type: 'text', width: NAME_WIDTH, value: (row) => row.name },
         { type: 'text', width: ID_WIDTH, value: (row) => row.id },
@@ -215,19 +208,18 @@ const exportBirReportSPXlsx = (transactions, siteSettings, user, branchMachine) 
         {
             type: 'date',
             width: DATE_WIDTH,
-            value: (row) => (0, birReportXlsxHelper_1.toExcelDateOrText)(row.childBirthdate),
+            value: (row) => toExcelDateOrText(row.childBirthdate),
         },
         {
             type: 'integer',
             width: 12,
-            value: (row) => (0, birReportXlsxHelper_1.toExcelIntegerOrText)(row.childAge),
+            value: (row) => toExcelIntegerOrText(row.childAge),
         },
         { type: 'text', width: ID_WIDTH, value: (row) => row.orNumber },
         amountColumn((row) => row.grossSales),
         amountColumn((row) => row.discount),
         amountColumn((row) => row.netSales),
     ],
-    rows: (0, birReportHelper_1.getBirSoloParentRows)(transactions),
+    rows: getBirSoloParentRows(transactions),
     getRowDate: (row) => row.date,
 });
-exports.exportBirReportSPXlsx = exportBirReportSPXlsx;

@@ -15,7 +15,7 @@ export const printDailySales = (
 		return escPosToHtml(printDailySalesNative(printDailySalesDetails));
 	}
 
-	let data: string | string[] = '';
+	let data: string | string[];
 
 	if (printingType === printingTypes.HTML) {
 		data = printDailySalesHtml(printDailySalesDetails) || '';

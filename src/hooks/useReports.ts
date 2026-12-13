@@ -66,9 +66,7 @@ const fetchAllPages = async <T>(
 	let page = DEFAULT_PAGE;
 	let results: T[] = [];
 
-	// eslint-disable-next-line no-constant-condition
 	while (true) {
-		// eslint-disable-next-line no-await-in-loop
 		const response = await list(
 			{ ...params, page, page_size: MAX_PAGE_SIZE },
 			baseURL,
@@ -374,7 +372,6 @@ export const useBulkExport = () =>
 			// completion if the browser can't report byte progress).
 			let writeProgress = 0;
 			const responses: AxiosResponse<string>[] = [];
-			// eslint-disable-next-line no-restricted-syntax
 			for (const request of requests) {
 				const batchWeight =
 					totalRecords > 0
@@ -382,10 +379,10 @@ export const useBulkExport = () =>
 						: WRITE_PHASE_WEIGHT / requests.length;
 				const batchStart = writeProgress;
 
-				// eslint-disable-next-line no-await-in-loop
 				const response = await request.run((event) => {
+					const total = event.total ?? 0;
 					const fraction =
-						event.total > 0 ? Math.min(event.loaded / event.total, 1) : 0;
+						total > 0 ? Math.min(event.loaded / total, 1) : 0;
 					onProgress?.(
 						FETCH_PHASE_WEIGHT + batchStart + fraction * batchWeight,
 					);

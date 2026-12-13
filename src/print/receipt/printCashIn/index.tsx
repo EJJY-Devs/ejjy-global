@@ -13,7 +13,7 @@ export const printCashIn = (
 		return printCashInHtml(params) || '';
 	}
 
-	let data: string | string[] = '';
+	let data: string | string[];
 
 	if (printingType === printingTypes.HTML) {
 		data = printCashInHtml(params) || '';

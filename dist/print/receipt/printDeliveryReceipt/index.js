@@ -1,31 +1,27 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.printDeliveryReceipt = void 0;
-const globals_1 = require("../../../globals");
-const localstorage_1 = require("../../../utils/localstorage");
-const helper_receipt_1 = require("../../helper-receipt");
-const escPosToHtml_1 = require("../../utils/escPosToHtml");
-const printDeliveryReceipt_html_1 = require("./printDeliveryReceipt.html");
-const printDeliveryReceipt_native_1 = require("./printDeliveryReceipt.native");
-const printDeliveryReceipt = (printDeliveryReceiptDetails) => {
-    const printingType = (0, localstorage_1.getAppReceiptPrintingType)();
+import { printingTypes } from '../../../globals';
+import { getAppReceiptPrintingType } from '../../../utils/localstorage';
+import { print } from '../../helper-receipt';
+import { escPosToHtml } from '../../utils/escPosToHtml';
+import { printDeliveryReceiptHtml } from './printDeliveryReceipt.html';
+import { printDeliveryReceiptNative } from './printDeliveryReceipt.native';
+export const printDeliveryReceipt = (printDeliveryReceiptDetails) => {
+    const printingType = getAppReceiptPrintingType();
     if (printDeliveryReceiptDetails.isPdf) {
-        return (0, escPosToHtml_1.escPosToHtml)((0, printDeliveryReceipt_native_1.printDeliveryReceiptNative)(printDeliveryReceiptDetails));
+        return escPosToHtml(printDeliveryReceiptNative(printDeliveryReceiptDetails));
     }
-    if (printingType === globals_1.printingTypes.HTML) {
-        const data = (0, printDeliveryReceipt_html_1.printDeliveryReceiptHtml)(printDeliveryReceiptDetails) || '';
+    if (printingType === printingTypes.HTML) {
+        const data = printDeliveryReceiptHtml(printDeliveryReceiptDetails) || '';
         if (!printDeliveryReceiptDetails.isPdf) {
-            (0, helper_receipt_1.print)(data, 'Delivery Receipt', undefined, printingType);
+            print(data, 'Delivery Receipt', undefined, printingType);
         }
         return data;
     }
-    else if (printingType === globals_1.printingTypes.NATIVE) {
-        const data = (0, printDeliveryReceipt_native_1.printDeliveryReceiptNative)(printDeliveryReceiptDetails);
+    else if (printingType === printingTypes.NATIVE) {
+        const data = printDeliveryReceiptNative(printDeliveryReceiptDetails);
         if (!printDeliveryReceiptDetails.isPdf) {
-            (0, helper_receipt_1.print)(data, 'Delivery Receipt', undefined, printingType);
+            print(data, 'Delivery Receipt', undefined, printingType);
         }
         return undefined;
     }
     return undefined;
 };
-exports.printDeliveryReceipt = printDeliveryReceipt;

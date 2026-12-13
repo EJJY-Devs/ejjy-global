@@ -9,7 +9,7 @@ interface UseDeliveryInvoiceRetrieveQuery<T> extends Omit<UseRetrieveQuery<T>, '
     id: number | string;
 }
 export declare const useDeliveryInvoiceRetrieve: (data: UseDeliveryInvoiceRetrieveQuery<DeliveryInvoice>) => import("react-query").UseQueryResult<DeliveryInvoice, unknown>;
-export declare const useDeliveryInvoiceCreate: (data?: Mutate) => import("react-query").UseMutationResult<AxiosResponse<DeliveryInvoice>, AxiosErrorResponse<any>, {
+export declare const useDeliveryInvoiceCreate: (data?: Mutate) => import("react-query").UseMutationResult<AxiosResponse<DeliveryInvoice, any, {}, any>, AxiosErrorResponse<any>, {
     tellerId: number;
     authorizerId: number;
     creditorAccountId: number;

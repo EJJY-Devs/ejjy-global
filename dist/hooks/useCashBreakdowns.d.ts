@@ -5,7 +5,7 @@ import { AxiosErrorResponse, QueryResponse } from '../services/interfaces';
 import { CashBreakdown } from '../types';
 import { UseListQuery } from './inteface';
 declare const useCashBreakdowns: (data?: UseListQuery<CashBreakdown, CamelCasedProperties<Params>>) => import("react-query").UseQueryResult<QueryResponse<CashBreakdown>, Error>;
-export declare const useCashBreakdownCreate: () => import("react-query").UseMutationResult<AxiosResponse<CashBreakdown>, AxiosErrorResponse<any>, {
+export declare const useCashBreakdownCreate: () => import("react-query").UseMutationResult<AxiosResponse<CashBreakdown, any, {}, any>, AxiosErrorResponse<any>, {
     bills100?: number | undefined;
     bills1000?: number | undefined;
     bills20?: number | undefined;
@@ -31,7 +31,7 @@ export declare const useCashBreakdownCreate: () => import("react-query").UseMuta
         amount: string;
     } | undefined;
     cashieringSessionId?: number | undefined;
-    category?: import("../types").CashBreakdownCategory | undefined;
+    category?: import("..").CashBreakdownCategory | undefined;
     coins1?: number | undefined;
     coins10?: number | undefined;
     coins20?: number | undefined;
@@ -39,6 +39,6 @@ export declare const useCashBreakdownCreate: () => import("react-query").UseMuta
     coins5?: number | undefined;
     coins50?: number | undefined;
     remarks?: string | undefined;
-    type?: import("../types").CashBreakdownType | undefined;
+    type?: import("..").CashBreakdownType | undefined;
 }, unknown>;
 export default useCashBreakdowns;

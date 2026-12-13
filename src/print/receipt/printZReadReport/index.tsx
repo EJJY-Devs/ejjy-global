@@ -15,7 +15,7 @@ export const printZReadReport = (
 		return escPosToHtml(printZReadReportNative(printZReadReportDetails));
 	}
 
-	let data: string | string[] = '';
+	let data: string | string[];
 
 	if (printingType === printingTypes.HTML) {
 		data = printZReadReportHtml(printZReadReportDetails) || '';

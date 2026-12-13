@@ -23,6 +23,6 @@ export declare const PDF_WRAPPER_PADDING_PX = 32;
 export declare const renderA4SinglePagePdf: ({ html, title, widthPx, orientation, }: {
     html: string;
     title: string;
-    widthPx?: number | undefined;
-    orientation?: "p" | "l" | undefined;
+    widthPx?: number;
+    orientation?: "p" | "l";
 }) => Promise<jsPDF>;

@@ -11,6 +11,6 @@ export interface Create {
 }
 declare const service: {
     list: (params: Params, baseURL?: string) => Promise<ListResponseData<ZReadReport>>;
-    create: (body: Create) => Promise<import("axios").AxiosResponse<ZReadReport>>;
+    create: (body: Create) => Promise<import("axios").AxiosResponse<ZReadReport, any, {}, any>>;
 };
 export default service;

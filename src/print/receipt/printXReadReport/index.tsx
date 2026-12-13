@@ -15,7 +15,7 @@ export const printXReadReport = (
 		return escPosToHtml(printXReadReportNative(printXReadReportDetails));
 	}
 
-	let data: string | string[] = '';
+	let data: string | string[];
 
 	if (printingType === printingTypes.HTML) {
 		data = printXReadReportHtml(printXReadReportDetails) || '';

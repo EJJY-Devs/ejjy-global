@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { message } from 'antd';
 import qz from 'qz-tray';
 import React from 'react';

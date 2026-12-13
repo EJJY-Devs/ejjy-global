@@ -1,33 +1,27 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.createSalesInvoiceTxt = void 0;
-const dayjs_1 = __importDefault(require("dayjs"));
-const TransactionContent_1 = require("../../components/modals/ViewTransactionModal/TransactionContent");
-const globals_1 = require("../../globals");
-const utils_1 = require("../../utils");
-const helper_receipt_1 = require("../helper-receipt");
-const helper_txt_1 = require("../helper-txt");
-const createSalesInvoiceTxt = (transaction, siteSettings, isReprint = false, returnContent = false) => {
+import dayjs from 'dayjs';
+import { getTransactionData, isNvatEntity, } from '../../components/modals/ViewTransactionModal/TransactionContent';
+import { INVOICE_LAST_MESSAGE, saleTypes, transactionStatuses, vatTypes, } from '../../globals';
+import { formatDateTime, formatInPeso, getComputedDiscount } from '../../utils';
+import { EMPTY_CELL, PESO_SIGN, UNDERLINE_TEXT } from '../helper-receipt';
+import { getTxtFooter, getTxtHeader, getTxtItemBlock, TXT_LINE_BREAK, TXT_NBSP, writeFile, } from '../helper-txt';
+export const createSalesInvoiceTxt = (transaction, siteSettings, isReprint = false, returnContent = false) => {
     var _a;
-    const { title, fields, change, transactionFee, previousTransactionOrNumber, newTransactionOrNumber, } = (0, TransactionContent_1.getTransactionData)(transaction);
-    const rowData = (0, helper_txt_1.getTxtHeader)({
+    const { title, fields, change, transactionFee, previousTransactionOrNumber, newTransactionOrNumber, } = getTransactionData(transaction);
+    const rowData = getTxtHeader({
         branchMachine: transaction.branch_machine,
         siteSettings,
     });
-    rowData.push(...[helper_txt_1.TXT_LINE_BREAK, { center: title }, helper_txt_1.TXT_LINE_BREAK]);
+    rowData.push(...[TXT_LINE_BREAK, { center: title }, TXT_LINE_BREAK]);
     transaction.products.forEach((item) => {
         rowData.push(...[
             {
                 left: `${item.branch_product.product.print_details} - ${item.branch_product.product.is_vat_exempted
-                    ? globals_1.vatTypes.VAT_EMPTY
-                    : globals_1.vatTypes.VATABLE}`,
+                    ? vatTypes.VAT_EMPTY
+                    : vatTypes.VATABLE}`,
             },
             {
-                left: `    ${item.original_quantity} @ ${(0, utils_1.formatInPeso)(item.price_per_piece, helper_receipt_1.PESO_SIGN)}`,
-                right: (0, utils_1.formatInPeso)(Number(item.quantity) * Number(item.price_per_piece), helper_receipt_1.PESO_SIGN),
+                left: `    ${item.original_quantity} @ ${formatInPeso(item.price_per_piece, PESO_SIGN)}`,
+                right: formatInPeso(Number(item.quantity) * Number(item.price_per_piece), PESO_SIGN),
             },
         ]);
     });
@@ -35,97 +29,97 @@ const createSalesInvoiceTxt = (transaction, siteSettings, isReprint = false, ret
         right: '----------------',
     });
     if (transaction.discount_option) {
-        rowData.push(...(0, helper_txt_1.getTxtItemBlock)([
+        rowData.push(...getTxtItemBlock([
             {
                 label: 'GROSS AMOUNT',
-                value: (0, utils_1.formatInPeso)(transaction.gross_amount, helper_receipt_1.PESO_SIGN) + helper_txt_1.TXT_NBSP,
+                value: formatInPeso(transaction.gross_amount, PESO_SIGN) + TXT_NBSP,
             },
             {
                 label: `DISCOUNT | ${transaction.discount_option.code}`,
-                value: `(${(0, utils_1.formatInPeso)((0, utils_1.getComputedDiscount)(transaction), helper_receipt_1.PESO_SIGN)})`,
+                value: `(${formatInPeso(getComputedDiscount(transaction), PESO_SIGN)})`,
             },
         ]));
         if (transaction.discount_option.is_special_discount) {
             rowData.push(...[
-                ...(0, helper_txt_1.getTxtItemBlock)([
+                ...getTxtItemBlock([
                     {
                         label: 'ADJ. ON VAT',
-                        value: `(${(0, utils_1.formatInPeso)(transaction.invoice.vat_amount, helper_receipt_1.PESO_SIGN)})`,
+                        value: `(${formatInPeso(transaction.invoice.vat_amount, PESO_SIGN)})`,
                     },
                 ]),
-            ], { right: helper_receipt_1.UNDERLINE_TEXT });
+            ], { right: UNDERLINE_TEXT });
         }
     }
-    rowData.push(...(0, helper_txt_1.getTxtItemBlock)([
+    rowData.push(...getTxtItemBlock([
         {
             label: 'TOTAL AMOUNT',
-            value: (0, utils_1.formatInPeso)(transaction.total_amount, helper_receipt_1.PESO_SIGN) + helper_txt_1.TXT_NBSP,
+            value: formatInPeso(transaction.total_amount, PESO_SIGN) + TXT_NBSP,
         },
     ]));
-    if (transaction.payment.mode === globals_1.saleTypes.CASH) {
+    if (transaction.payment.mode === saleTypes.CASH) {
         rowData.push(...[
-            helper_txt_1.TXT_LINE_BREAK,
-            ...(0, helper_txt_1.getTxtItemBlock)([
+            TXT_LINE_BREAK,
+            ...getTxtItemBlock([
                 {
                     label: '    AMOUNT RECEIVED',
-                    value: (0, utils_1.formatInPeso)(transaction.payment.amount_tendered, helper_receipt_1.PESO_SIGN) +
-                        helper_txt_1.TXT_NBSP,
+                    value: formatInPeso(transaction.payment.amount_tendered, PESO_SIGN) +
+                        TXT_NBSP,
                 },
                 {
                     label: '    AMOUNT DUE',
-                    value: (0, utils_1.formatInPeso)(transaction.total_amount, helper_receipt_1.PESO_SIGN) + helper_txt_1.TXT_NBSP,
+                    value: formatInPeso(transaction.total_amount, PESO_SIGN) + TXT_NBSP,
                 },
                 {
                     label: '    CHANGE',
-                    value: (0, utils_1.formatInPeso)(change, helper_receipt_1.PESO_SIGN) + helper_txt_1.TXT_NBSP,
+                    value: formatInPeso(change, PESO_SIGN) + TXT_NBSP,
                 },
             ]),
         ]);
     }
     if (transactionFee > 0) {
         rowData.push(...[
-            helper_txt_1.TXT_LINE_BREAK,
-            ...(0, helper_txt_1.getTxtItemBlock)([
+            TXT_LINE_BREAK,
+            ...getTxtItemBlock([
                 {
                     label: '    TRANSACTION FEE',
-                    value: (0, utils_1.formatInPeso)(transactionFee, helper_receipt_1.PESO_SIGN) + helper_txt_1.TXT_NBSP,
+                    value: formatInPeso(transactionFee, PESO_SIGN) + TXT_NBSP,
                 },
             ]),
         ]);
     }
-    if (!(0, TransactionContent_1.isNvatEntity)(siteSettings)) {
+    if (!isNvatEntity(siteSettings)) {
         rowData.push(...[
-            helper_txt_1.TXT_LINE_BREAK,
-            ...(0, helper_txt_1.getTxtItemBlock)([
+            TXT_LINE_BREAK,
+            ...getTxtItemBlock([
                 {
                     label: 'VAT Exempt',
-                    value: (0, utils_1.formatInPeso)(transaction.invoice.vat_exempt, helper_receipt_1.PESO_SIGN) +
-                        helper_txt_1.TXT_NBSP,
+                    value: formatInPeso(transaction.invoice.vat_exempt, PESO_SIGN) +
+                        TXT_NBSP,
                 },
                 {
                     label: 'VATable Sales',
-                    value: (0, utils_1.formatInPeso)(transaction.invoice.vat_sales, helper_receipt_1.PESO_SIGN) + helper_txt_1.TXT_NBSP,
+                    value: formatInPeso(transaction.invoice.vat_sales, PESO_SIGN) + TXT_NBSP,
                 },
                 {
                     label: 'VAT Amount (12%)',
-                    value: (0, utils_1.formatInPeso)(transaction.invoice.vat_amount, helper_receipt_1.PESO_SIGN) +
-                        helper_txt_1.TXT_NBSP,
+                    value: formatInPeso(transaction.invoice.vat_amount, PESO_SIGN) +
+                        TXT_NBSP,
                 },
                 {
                     label: 'ZERO Rated',
-                    value: (0, utils_1.formatInPeso)(0, helper_receipt_1.PESO_SIGN) + helper_txt_1.TXT_NBSP,
+                    value: formatInPeso(0, PESO_SIGN) + TXT_NBSP,
                 },
             ]),
         ]);
     }
     rowData.push(...[
-        { left: `GDT: ${(0, utils_1.formatDateTime)(transaction.invoice.datetime_created)}` },
-        { left: `PDT: ${(0, utils_1.formatDateTime)((0, dayjs_1.default)(), false)}` },
+        { left: `GDT: ${formatDateTime(transaction.invoice.datetime_created)}` },
+        { left: `PDT: ${formatDateTime(dayjs(), false)}` },
         {
             left: transaction.invoice.or_number,
             right: `${transaction.products.length} item(s)`,
         },
-        { left: ((_a = transaction === null || transaction === void 0 ? void 0 : transaction.teller) === null || _a === void 0 ? void 0 : _a.employee_id) || helper_receipt_1.EMPTY_CELL },
+        { left: ((_a = transaction === null || transaction === void 0 ? void 0 : transaction.teller) === null || _a === void 0 ? void 0 : _a.employee_id) || EMPTY_CELL },
     ]);
     if (previousTransactionOrNumber) {
         rowData.push({ left: `Prev Invoice #: ${previousTransactionOrNumber}` });
@@ -138,32 +132,31 @@ const createSalesInvoiceTxt = (transaction, siteSettings, isReprint = false, ret
             left: `${key}: ${value}`,
         });
     });
-    rowData.push(...[helper_txt_1.TXT_LINE_BREAK, ...(0, helper_txt_1.getTxtFooter)(siteSettings)]);
-    if (isReprint && transaction.status === globals_1.transactionStatuses.FULLY_PAID) {
+    rowData.push(...[TXT_LINE_BREAK, ...getTxtFooter(siteSettings)]);
+    if (isReprint && transaction.status === transactionStatuses.FULLY_PAID) {
         rowData.push({
-            center: isReprint ? 'REPRINT ONLY' : globals_1.INVOICE_LAST_MESSAGE,
+            center: isReprint ? 'REPRINT ONLY' : INVOICE_LAST_MESSAGE,
         });
     }
     if ([
-        globals_1.transactionStatuses.VOID_EDITED,
-        globals_1.transactionStatuses.VOID_CANCELLED,
+        transactionStatuses.VOID_EDITED,
+        transactionStatuses.VOID_CANCELLED,
     ].includes(transaction.status)) {
         rowData.push({ center: 'VOIDED TRANSACTION' });
     }
     rowData.push({
         center: siteSettings === null || siteSettings === void 0 ? void 0 : siteSettings.thank_you_message,
     });
-    const reportTextFile = (0, helper_txt_1.writeFile)(rowData);
+    const reportTextFile = writeFile(rowData);
     if (returnContent) {
         return reportTextFile.get();
     }
     // Filename must follow the same Sales vs. Charge branching as the
     // document title above — this is a Charge Invoice whenever payment is on
     // credit, and exporting it under a "Sales_Invoice_" name is misleading.
-    const filePrefix = transaction.payment.mode === globals_1.saleTypes.CREDIT
+    const filePrefix = transaction.payment.mode === saleTypes.CREDIT
         ? 'Charge_Invoice'
         : 'Sales_Invoice';
     reportTextFile.export(`${filePrefix}_${transaction.invoice.or_number}.txt`);
     return null;
 };
-exports.createSalesInvoiceTxt = createSalesInvoiceTxt;

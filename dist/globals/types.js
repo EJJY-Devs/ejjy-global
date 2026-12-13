@@ -1,55 +1,51 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.inputTypes = exports.accountTypes = exports.taxTypes = exports.backOrdersStatuses = exports.returnItemSlipsStatuses = exports.userPendingApprovalTypes = exports.productCategoryTypes = exports.pendingTransactionTypes = exports.productCheckingTypes = exports.deliveryReceiptStatus = exports.OSDRStatus = exports.deliveryReceiptProductStatus = exports.backOrderStatus = exports.preparationSlipStatus = exports.orderSlipStatus = exports.quantityTypes = exports.productStatus = exports.requisitionSlipActions = exports.requisitionSlipProductStatus = exports.requisitionSlipTypes = exports.productTypes = exports.appTypes = exports.pdfButtonsKey = exports.productEntryTypes = exports.priceCodes = exports.markdownTypes = exports.backOrderTypes = exports.discountTypes = exports.orderOfPaymentPurposes = exports.invoiceTypes = exports.paymentTypes = exports.saleTypes = exports.connectivityTypes = exports.timeRangeTypes = exports.logTypes = exports.weighingInputTypes = exports.machineInputTypes = exports.unitOfMeasurementTypes = exports.vatTypes = exports.reportTypes = exports.transactionStatuses = exports.navigationTypes = exports.branchProductStatuses = exports.cashBreakdownCategories = exports.cashBreakdownTypes = exports.userTypes = exports.printerStatuses = exports.productNavigations = exports.request = exports.appVersions = void 0;
-exports.printingTypes = exports.salesInvoiceTitles = exports.specialDiscountCodes = exports.reportCategories = exports.authorizationStatuses = exports.readReportTypes = exports.closingTypes = exports.branchMachineTypes = exports.userLogTypes = exports.attendanceScheduleTypes = exports.attendanceSchedulePeriods = exports.attendanceTypes = exports.attendanceCategories = exports.requisitionSlipDetailsType = exports.serviceTypes = void 0;
-exports.appVersions = {
+export const appVersions = {
     V1: 1,
     V2: 2,
 };
-exports.request = {
+export const request = {
     NONE: 0,
     REQUESTING: 1,
     SUCCESS: 2,
     ERROR: 3,
 };
-exports.productNavigations = {
+export const productNavigations = {
     RESET: 'reset',
     NEXT: 'next',
     PREV: 'prev',
 };
-exports.printerStatuses = {
+export const printerStatuses = {
     OK: 'OK',
     PRINTING: 'PRINTING',
     NOT_AVAILABLE: 'NOT_AVAILABLE',
     OFFLINE: 'OFFLINE',
 };
-exports.userTypes = {
+export const userTypes = {
     ADMIN: 'admin',
     OFFICE_MANAGER: 'office_manager',
     BRANCH_MANAGER: 'branch_manager',
     BRANCH_PERSONNEL: 'branch_personnel',
 };
-exports.cashBreakdownTypes = {
+export const cashBreakdownTypes = {
     START_SESSION: 'start_session',
     MID_SESSION: 'mid_session',
     END_SESSION: 'end_session',
 };
-exports.cashBreakdownCategories = {
+export const cashBreakdownCategories = {
     CASH_BREAKDOWN: 'cash_breakdown',
     CASH_IN: 'cash_in',
     CASH_OUT: 'cash_out',
     PRINT_ONLY: 'print_only',
 };
-exports.branchProductStatuses = {
+export const branchProductStatuses = {
     AVAILABLE: 'available',
     REORDER: 'reorder',
     OUT_OF_STOCK: 'out_of_stock',
 };
-exports.navigationTypes = {
+export const navigationTypes = {
     PREVIOUS: -1,
     NEXT: 1,
 };
-exports.transactionStatuses = {
+export const transactionStatuses = {
     NEW: 'new',
     FULLY_PAID: 'fully_paid',
     QUEUE: 'hold',
@@ -57,105 +53,105 @@ exports.transactionStatuses = {
     VOID_CANCELLED: 'void_cancelled',
     CANCELLED: 'cancelled',
 };
-exports.reportTypes = {
+export const reportTypes = {
     DAILY_SALES: 'DAILY_SALES',
     XREAD: 'XREAD',
     ZREAD: 'ZREAD',
 };
-exports.vatTypes = {
+export const vatTypes = {
     VATABLE: 'V',
     VAT_EMPTY: 'VE',
 };
-exports.unitOfMeasurementTypes = {
+export const unitOfMeasurementTypes = {
     WEIGHING: 'weighing',
     NON_WEIGHING: 'non_weighing',
 };
-exports.machineInputTypes = {
+export const machineInputTypes = {
     KEYBOARD: 'KEYBOARD',
     TOUCH_SCREEN: 'TOUCH_SCREEN',
 };
-exports.weighingInputTypes = {
+export const weighingInputTypes = {
     MANUAL: 'MANUAL',
     BUILT_IN_SCALE: 'BUILT_IN_SCALE',
 };
-exports.logTypes = {
+export const logTypes = {
     AUTHENTICATION: 'authentication',
     LOGIN: 'login',
     TRANSACTION: 'transaction',
 };
-exports.timeRangeTypes = {
+export const timeRangeTypes = {
     DAILY: 'daily',
     MONTHLY: 'monthly',
     DATE_RANGE: 'date_range',
 };
-exports.connectivityTypes = {
+export const connectivityTypes = {
     ONLINE_TO_OFFLINE: 'online_to_offline',
     OFFLINE_TO_ONLINE: 'offline_to_online',
 };
-exports.saleTypes = {
+export const saleTypes = {
     CASH: 'cash',
     CREDIT: 'credit_pay',
 };
-exports.paymentTypes = {
+export const paymentTypes = {
     CASH: 'cash',
     CHECK: 'check',
     CREDIT: 'credit_pay',
     OTHERS: 'others',
 };
-exports.invoiceTypes = {
+export const invoiceTypes = {
     SALES_INVOICE: 'sales_invoice',
     CHARGE_INVOICE: 'charge_invoice',
 };
-exports.orderOfPaymentPurposes = {
+export const orderOfPaymentPurposes = {
     PARTIAL_PAYMENT: 'partial_payment',
     FULL_PAYMENT: 'full_payment',
     OTHERS: 'others',
 };
-exports.discountTypes = {
+export const discountTypes = {
     AMOUNT: 'amount',
     PERCENTAGE: 'percentage',
 };
-exports.backOrderTypes = {
+export const backOrderTypes = {
     DAMAGED: 'damaged',
     FOR_RETURN: 'for_return',
 };
-exports.markdownTypes = {
+export const markdownTypes = {
     REGULAR: 'regular',
     WHOLESALE: 'discount_1',
     SPECIAL: 'discount_2',
     CUSTOM: 'custom',
 };
-exports.priceCodes = {
+export const priceCodes = {
     R: null,
-    X: 'Added product has a markdown applied.',
-    Y: 'Added product has a markdown applied.',
+    X: 'Added product has a markdown applied.', // Wholesale
+    Y: 'Added product has a markdown applied.', // Special
     Z: 'Added product is using a custom price.', // Custom
 };
-exports.productEntryTypes = {
+export const productEntryTypes = {
     SEARCHED: 'searched',
     SCANNED: 'scanned',
 };
-exports.pdfButtonsKey = {
+export const pdfButtonsKey = {
     DOWNLOAD: 'download',
     PREVIEW: 'preview',
 };
-exports.appTypes = {
+export const appTypes = {
     BACK_OFFICE: 'back_office',
     HEAD_OFFICE: 'head_office',
 };
-exports.productTypes = {
+export const productTypes = {
     DRY: 'dry',
     WET: 'wet',
 };
-exports.requisitionSlipTypes = {
+export const requisitionSlipTypes = {
     MANUAL: 'manual',
     AUTOMATIC: 'automatic',
 };
-exports.requisitionSlipProductStatus = {
+export const requisitionSlipProductStatus = {
     ADDED_TO_OS: 'added_to_os',
     NOT_ADDED_TO_OS: 'not_added_to_os',
 };
-exports.requisitionSlipActions = {
+export const requisitionSlipActions = {
     NEW: 'new',
     SEEN: 'seen',
     F_OS1_CREATING: 'f_os1_creating',
@@ -169,57 +165,57 @@ exports.requisitionSlipActions = {
     F_DS1_DELIVERED_ERROR: 'f_ds1_delivered_error',
     OUT_OF_STOCK: 'out_of_stock',
 };
-exports.productStatus = {
+export const productStatus = {
     AVAILABLE: 'available',
     REORDER: 'reorder',
     OUT_OF_STOCK: 'out_of_stock',
 };
-exports.quantityTypes = {
+export const quantityTypes = {
     BULK: 'bulk',
     PIECE: 'piece',
 };
-exports.orderSlipStatus = {
+export const orderSlipStatus = {
     RECEIVED: 'received',
     DELIVERED: 'delivered',
     PREPARING: 'preparing',
     PREPARED: 'prepared',
 };
-exports.preparationSlipStatus = {
+export const preparationSlipStatus = {
     NEW: 'new',
     PREPARING: 'preparing',
     PARTIALLY_COMPLETED: 'partially_completed',
     COMPLETED: 'completed',
     ERROR: 'error',
 };
-exports.backOrderStatus = {
+export const backOrderStatus = {
     NEW: 'new',
     PREPARING: 'preparing',
     PARTIALLY_COMPLETED: 'partially_completed',
     COMPLETED: 'completed',
     ERROR: 'error',
 };
-exports.deliveryReceiptProductStatus = {
+export const deliveryReceiptProductStatus = {
     RESOLVED: 'resolved',
     INVESTIGATION: 'investigation',
 };
-exports.OSDRStatus = {
+export const OSDRStatus = {
     DONE: 'done',
     ERROR: 'error',
 };
-exports.deliveryReceiptStatus = {
+export const deliveryReceiptStatus = {
     INVESTIGATION: 'investigation',
     RESOLVED: 'resolved',
     DONE: 'done',
 };
-exports.productCheckingTypes = {
+export const productCheckingTypes = {
     DAILY: 'daily',
     RANDOM: 'random',
 };
-exports.pendingTransactionTypes = {
+export const pendingTransactionTypes = {
     PRODUCTS: 'products',
     USERS: 'users',
 };
-exports.productCategoryTypes = {
+export const productCategoryTypes = {
     ASSORTED: 'assorted',
     BABOY: 'baboy',
     MANOK: 'manok',
@@ -227,63 +223,63 @@ exports.productCategoryTypes = {
     HOTDOG: 'hotdog',
     NONE: 'none',
 };
-exports.userPendingApprovalTypes = {
+export const userPendingApprovalTypes = {
     CREATE: 'create',
     UPDATE_USER_TYPE: 'update_user_type',
     DELETE: 'delete',
 };
-exports.returnItemSlipsStatuses = {
+export const returnItemSlipsStatuses = {
     DONE: 'done',
     PENDING: 'pending',
     ERROR: 'error',
 };
-exports.backOrdersStatuses = {
+export const backOrdersStatuses = {
     DONE: 'done',
     PENDING: 'pending',
     ERROR: 'error',
 };
-exports.taxTypes = {
+export const taxTypes = {
     VAT: 'VAT',
     NVAT: 'NVAT',
 };
-exports.accountTypes = {
+export const accountTypes = {
     PERSONAL: 'regular',
     CORPORATE: 'corporate',
     EMPLOYEE: 'employee',
     GOVERNMENT: 'government',
 };
-exports.inputTypes = {
+export const inputTypes = {
     TEXT: 'text',
     TEXTAREA: 'textarea',
     NUMBER: 'number',
     MONEY: 'money',
 };
-exports.serviceTypes = {
+export const serviceTypes = {
     NORMAL: 'normal',
     ONLINE: 'online',
     OFFLINE: 'offline',
 };
-exports.requisitionSlipDetailsType = {
+export const requisitionSlipDetailsType = {
     SINGLE_VIEW: 'single_view',
     CREATE_EDIT: 'create_edit',
 };
-exports.attendanceCategories = {
+export const attendanceCategories = {
     ATTENDANCE: 'attendance',
     TRACKER: 'tracker',
 };
-exports.attendanceTypes = {
+export const attendanceTypes = {
     IN: 'in',
     OUT: 'out',
 };
-exports.attendanceSchedulePeriods = {
+export const attendanceSchedulePeriods = {
     MORNING: 'morning',
     AFTERNOON: 'afternoon',
 };
-exports.attendanceScheduleTypes = {
+export const attendanceScheduleTypes = {
     CLOCK_IN: 'clock_in',
     CLOCK_OUT: 'clock_out',
 };
-exports.userLogTypes = {
+export const userLogTypes = {
     LOGIN: 'login',
     AUTHENTICATION: 'authentication',
     TRANSACTION: 'transaction',
@@ -292,40 +288,40 @@ exports.userLogTypes = {
     PRODUCTS: 'products',
     BRANCH_PRODUCTS: 'branch_products',
 };
-exports.branchMachineTypes = {
+export const branchMachineTypes = {
     SCALE: 'scale',
     CASHIERING: 'cashiering',
     SCALE_AND_CASHIERING: 'scale_and_cashiering',
 };
-exports.closingTypes = {
+export const closingTypes = {
     ALL: 'all',
     AUTOMATIC: 'automatic',
     MANUAL: 'manual',
 };
-exports.readReportTypes = {
+export const readReportTypes = {
     XREAD: 'xread',
     ZREAD: 'zread',
 };
-exports.authorizationStatuses = {
+export const authorizationStatuses = {
     UNOPENED: 'unopened',
     OPENED: 'opened',
     CLOSED: 'ended',
 };
-exports.reportCategories = {
+export const reportCategories = {
     EJournals: 'e-journals',
     DailyAccumulatedReports: 'DAR',
 };
-exports.specialDiscountCodes = {
+export const specialDiscountCodes = {
     SENIOR_CITIZEN: 'SC',
     PERSONS_WITH_DISABILITY: 'PWD',
     NATIONAL_ATHLETES_AND_COACHES: 'NAAC',
     SOLO_PARENTS: 'SP',
 };
-exports.salesInvoiceTitles = {
+export const salesInvoiceTitles = {
     CASH: 'CASH SALES INVOICE',
     CHARGE: 'CHARGE SALES INVOICE',
 };
-exports.printingTypes = {
+export const printingTypes = {
     HTML: 'HTML',
     NATIVE: 'native',
 };

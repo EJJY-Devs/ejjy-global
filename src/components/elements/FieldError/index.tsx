@@ -27,7 +27,7 @@ const FieldError = ({
 		)}
 	>
 		<CloseCircleOutlined className="text-sm text-red-600" />
-		<span className="ml-1 text-xs text-red-600">{message}</span>
+		<span className="ml-1 text-xs text-red-600">{message as React.ReactNode}</span>
 	</div>
 );
 

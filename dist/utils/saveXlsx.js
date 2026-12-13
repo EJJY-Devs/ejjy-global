@@ -1,6 +1,3 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.saveXlsx = void 0;
 const ensureXlsxExtension = (fileName) => fileName.toLowerCase().endsWith('.xlsx') ? fileName : `${fileName}.xlsx`;
 /**
  * Trigger a browser download for a generated Excel workbook.
@@ -9,7 +6,7 @@ const ensureXlsxExtension = (fileName) => fileName.toLowerCase().endsWith('.xlsx
  * app's main process intercepts it with a native "Save As" dialog (see
  * savePdf), and it behaves the same in regular browsers.
  */
-const saveXlsx = (blob, fileName) => {
+export const saveXlsx = (blob, fileName) => {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
@@ -21,4 +18,3 @@ const saveXlsx = (blob, fileName) => {
     // versions before it has been handed to the download manager.
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
-exports.saveXlsx = saveXlsx;

@@ -1,31 +1,27 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.printReceivingReport = void 0;
-const globals_1 = require("../../../globals");
-const localstorage_1 = require("../../../utils/localstorage");
-const helper_receipt_1 = require("../../helper-receipt");
-const escPosToHtml_1 = require("../../utils/escPosToHtml");
-const printReceivingReport_html_1 = require("./printReceivingReport.html");
-const printReceivingReport_native_1 = require("./printReceivingReport.native");
-const printReceivingReport = (printReceivingReportDetails) => {
-    const printingType = (0, localstorage_1.getAppReceiptPrintingType)();
+import { printingTypes } from '../../../globals';
+import { getAppReceiptPrintingType } from '../../../utils/localstorage';
+import { print } from '../../helper-receipt';
+import { escPosToHtml } from '../../utils/escPosToHtml';
+import { printReceivingReportHtml } from './printReceivingReport.html';
+import { printReceivingReportNative } from './printReceivingReport.native';
+export const printReceivingReport = (printReceivingReportDetails) => {
+    const printingType = getAppReceiptPrintingType();
     if (printReceivingReportDetails.isPdf) {
-        return (0, escPosToHtml_1.escPosToHtml)((0, printReceivingReport_native_1.printReceivingReportNative)(printReceivingReportDetails));
+        return escPosToHtml(printReceivingReportNative(printReceivingReportDetails));
     }
-    if (printingType === globals_1.printingTypes.HTML) {
-        const data = (0, printReceivingReport_html_1.printReceivingReportHtml)(printReceivingReportDetails) || '';
+    if (printingType === printingTypes.HTML) {
+        const data = printReceivingReportHtml(printReceivingReportDetails) || '';
         if (!printReceivingReportDetails.isPdf) {
-            (0, helper_receipt_1.print)(data, 'Receiving Report', undefined, printingType);
+            print(data, 'Receiving Report', undefined, printingType);
         }
         return data;
     }
-    else if (printingType === globals_1.printingTypes.NATIVE) {
-        const data = (0, printReceivingReport_native_1.printReceivingReportNative)(printReceivingReportDetails);
+    else if (printingType === printingTypes.NATIVE) {
+        const data = printReceivingReportNative(printReceivingReportDetails);
         if (!printReceivingReportDetails.isPdf) {
-            (0, helper_receipt_1.print)(data, 'Receiving Report', undefined, printingType);
+            print(data, 'Receiving Report', undefined, printingType);
         }
         return undefined;
     }
     return undefined;
 };
-exports.printReceivingReport = printReceivingReport;

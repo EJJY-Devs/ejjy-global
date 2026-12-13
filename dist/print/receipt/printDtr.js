@@ -1,9 +1,6 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.printDtr = void 0;
-const utils_1 = require("../../utils");
-const helper_receipt_1 = require("../helper-receipt");
-const printDtr = (dtr, month) => {
+import { formatTimeOnly, getFullName } from '../../utils';
+import { EMPTY_CELL, getPageStyle } from '../helper-receipt';
+export const printDtr = (dtr, month) => {
     const { employee, logs } = dtr;
     return `
   <html lang="en">
@@ -23,7 +20,7 @@ const printDtr = (dtr, month) => {
       </style>
     </head>
     <body>
-      <div class="container" style="${(0, helper_receipt_1.getPageStyle)()}">
+      <div class="container" style="${getPageStyle()}">
         <div
           style="
             display: flex;
@@ -34,7 +31,7 @@ const printDtr = (dtr, month) => {
         >
           <span>DAILY TIME RECORD</span>
           <br />
-          <span>${(0, utils_1.getFullName)(employee).toUpperCase()}</span>
+          <span>${getFullName(employee).toUpperCase()}</span>
           <div style="width: 70%; border-bottom: 1px solid black"></div>
           <span>(Name)</span>
         </div>
@@ -68,14 +65,14 @@ const printDtr = (dtr, month) => {
         .map((log) => `
               <tr>
                 <td style="text-align: center">${log.day_number}</td>
-                <td>${log.am_arrival ? (0, utils_1.formatTimeOnly)(log.am_arrival) : helper_receipt_1.EMPTY_CELL}</td>
+                <td>${log.am_arrival ? formatTimeOnly(log.am_arrival) : EMPTY_CELL}</td>
                 <td>${log.am_departure
-        ? (0, utils_1.formatTimeOnly)(log.am_departure)
-        : helper_receipt_1.EMPTY_CELL}</td>
-                <td>${log.pm_arrival ? (0, utils_1.formatTimeOnly)(log.pm_arrival) : helper_receipt_1.EMPTY_CELL}</td>
+        ? formatTimeOnly(log.am_departure)
+        : EMPTY_CELL}</td>
+                <td>${log.pm_arrival ? formatTimeOnly(log.pm_arrival) : EMPTY_CELL}</td>
                 <td>${log.pm_departure
-        ? (0, utils_1.formatTimeOnly)(log.pm_departure)
-        : helper_receipt_1.EMPTY_CELL}</td>
+        ? formatTimeOnly(log.pm_departure)
+        : EMPTY_CELL}</td>
                 <td></td>
                 <td></td>
               </tr>`)
@@ -123,4 +120,3 @@ const printDtr = (dtr, month) => {
     </body>
   </html>`;
 };
-exports.printDtr = printDtr;

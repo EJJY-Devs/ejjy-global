@@ -1,32 +1,28 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.printDailySales = void 0;
-const globals_1 = require("../../../globals");
-const localstorage_1 = require("../../../utils/localstorage");
-const helper_receipt_1 = require("../../helper-receipt");
-const escPosToHtml_1 = require("../../utils/escPosToHtml");
-const printDailySales_native_1 = require("./printDailySales.native");
-const printDailySales_html_1 = require("./printDailySales.html");
-const printDailySales = (printDailySalesDetails) => {
-    const printingType = (0, localstorage_1.getAppReceiptPrintingType)();
+import { printingTypes } from '../../../globals';
+import { getAppReceiptPrintingType } from '../../../utils/localstorage';
+import { print } from '../../helper-receipt';
+import { escPosToHtml } from '../../utils/escPosToHtml';
+import { printDailySalesNative } from './printDailySales.native';
+import { printDailySalesHtml } from './printDailySales.html';
+export const printDailySales = (printDailySalesDetails) => {
+    const printingType = getAppReceiptPrintingType();
     if (printDailySalesDetails.isPdf) {
-        return (0, escPosToHtml_1.escPosToHtml)((0, printDailySales_native_1.printDailySalesNative)(printDailySalesDetails));
+        return escPosToHtml(printDailySalesNative(printDailySalesDetails));
     }
-    let data = '';
-    if (printingType === globals_1.printingTypes.HTML) {
-        data = (0, printDailySales_html_1.printDailySalesHtml)(printDailySalesDetails) || '';
+    let data;
+    if (printingType === printingTypes.HTML) {
+        data = printDailySalesHtml(printDailySalesDetails) || '';
         if (!printDailySalesDetails.isPdf) {
-            (0, helper_receipt_1.print)(data, 'Daily Sales', undefined, printingType);
+            print(data, 'Daily Sales', undefined, printingType);
         }
         return data;
     }
-    else if (printingType === globals_1.printingTypes.NATIVE) {
-        data = (0, printDailySales_native_1.printDailySalesNative)(printDailySalesDetails);
+    else if (printingType === printingTypes.NATIVE) {
+        data = printDailySalesNative(printDailySalesDetails);
         if (!printDailySalesDetails.isPdf) {
-            (0, helper_receipt_1.print)(data, 'Daily Sales', undefined, printingType);
+            print(data, 'Daily Sales', undefined, printingType);
         }
         return undefined;
     }
     return undefined;
 };
-exports.printDailySales = printDailySales;

@@ -13,7 +13,7 @@ interface Generate {
     user_id?: number;
 }
 declare const service: {
-    bulkExportReports: (body: BulkExport, onUploadProgress?: AxiosRequestConfig['onUploadProgress'], baseURL?: string) => Promise<import("axios").AxiosResponse<string>>;
-    generate: (body: Generate, baseURL?: string) => Promise<import("axios").AxiosResponse<boolean>>;
+    bulkExportReports: (body: BulkExport, onUploadProgress?: AxiosRequestConfig["onUploadProgress"], baseURL?: string) => Promise<import("axios").AxiosResponse<string, any, {}, any>>;
+    generate: (body: Generate, baseURL?: string) => Promise<import("axios").AxiosResponse<boolean, any, {}, any>>;
 };
 export default service;

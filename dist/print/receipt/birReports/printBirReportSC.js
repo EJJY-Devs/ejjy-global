@@ -1,46 +1,39 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.printBirReportSC = void 0;
-const react_1 = __importDefault(require("react"));
-const server_1 = __importDefault(require("react-dom/server"));
-const utils_1 = require("../../../utils");
-const birReportHelper_1 = require("./birReportHelper");
-const printBirReportSC = (transactions, siteSettings, user, branchMachine) => {
-    const rows = (0, birReportHelper_1.getBirSeniorRows)(transactions).map((row) => (react_1.default.createElement("tr", null,
-        react_1.default.createElement("td", null, (0, utils_1.formatDate)(row.date)),
-        react_1.default.createElement("td", null, row.name),
-        react_1.default.createElement("td", null, row.id),
-        react_1.default.createElement("td", null, row.tin),
-        react_1.default.createElement("td", null, row.orNumber),
-        react_1.default.createElement("td", null, (0, birReportHelper_1.formatPesoCell)(row.sales)),
-        react_1.default.createElement("td", null, (0, birReportHelper_1.formatPesoCell)(row.vatAmount)),
-        react_1.default.createElement("td", null, (0, birReportHelper_1.formatPesoCell)(row.vatExempt)),
-        react_1.default.createElement("td", null, (0, birReportHelper_1.formatPesoCell)(row.deduction5Percent)),
-        react_1.default.createElement("td", null, (0, birReportHelper_1.formatPesoCell)(row.deduction20Percent)),
-        react_1.default.createElement("td", null, (0, birReportHelper_1.formatPesoCell)(row.netSales)))));
-    return server_1.default.renderToStaticMarkup(react_1.default.createElement("html", { lang: "en" },
-        react_1.default.createElement("head", null, (0, birReportHelper_1.birReportStyles)('compact')),
-        react_1.default.createElement("body", null,
-            react_1.default.createElement("div", { className: "bir-reports-pdf", style: { width: '100%' } },
-                react_1.default.createElement(birReportHelper_1.BirHeader, { branchMachine: branchMachine, siteSettings: siteSettings, user: user, title: birReportHelper_1.BIR_REPORT_TITLES.SC }),
-                react_1.default.createElement("table", { className: "bir-reports" },
-                    react_1.default.createElement("tr", null,
-                        react_1.default.createElement("th", { rowSpan: 2 }, "Date"),
-                        react_1.default.createElement("th", { rowSpan: 2 }, "Name of Senior Citizen (SC)"),
-                        react_1.default.createElement("th", { rowSpan: 2 }, "OSCA ID No./ SC ID No."),
-                        react_1.default.createElement("th", { rowSpan: 2 }, "SC TIN"),
-                        react_1.default.createElement("th", { rowSpan: 2 }, "SI / OR Number"),
-                        react_1.default.createElement("th", { rowSpan: 2 }, "Sales (inclusive of VAT)"),
-                        react_1.default.createElement("th", { rowSpan: 2 }, "VAT Amount"),
-                        react_1.default.createElement("th", { rowSpan: 2 }, "VAT Exempt Sales"),
-                        react_1.default.createElement("th", { colSpan: 2 }, "Deductions"),
-                        react_1.default.createElement("th", { rowSpan: 2 }, "Net Sales")),
-                    react_1.default.createElement("tr", { className: "nested-row", style: { fontWeight: 'bold' } },
-                        react_1.default.createElement("td", null, "5%"),
-                        react_1.default.createElement("td", null, "20%")),
+import React from 'react';
+import ReactDOMServer from 'react-dom/server';
+import { formatDate } from '../../../utils';
+import { BIR_REPORT_TITLES, BirHeader, birReportStyles, formatPesoCell, getBirSeniorRows, } from './birReportHelper';
+export const printBirReportSC = (transactions, siteSettings, user, branchMachine) => {
+    const rows = getBirSeniorRows(transactions).map((row) => (React.createElement("tr", null,
+        React.createElement("td", null, formatDate(row.date)),
+        React.createElement("td", null, row.name),
+        React.createElement("td", null, row.id),
+        React.createElement("td", null, row.tin),
+        React.createElement("td", null, row.orNumber),
+        React.createElement("td", null, formatPesoCell(row.sales)),
+        React.createElement("td", null, formatPesoCell(row.vatAmount)),
+        React.createElement("td", null, formatPesoCell(row.vatExempt)),
+        React.createElement("td", null, formatPesoCell(row.deduction5Percent)),
+        React.createElement("td", null, formatPesoCell(row.deduction20Percent)),
+        React.createElement("td", null, formatPesoCell(row.netSales)))));
+    return ReactDOMServer.renderToStaticMarkup(React.createElement("html", { lang: "en" },
+        React.createElement("head", null, birReportStyles('compact')),
+        React.createElement("body", null,
+            React.createElement("div", { className: "bir-reports-pdf", style: { width: '100%' } },
+                React.createElement(BirHeader, { branchMachine: branchMachine, siteSettings: siteSettings, user: user, title: BIR_REPORT_TITLES.SC }),
+                React.createElement("table", { className: "bir-reports" },
+                    React.createElement("tr", null,
+                        React.createElement("th", { rowSpan: 2 }, "Date"),
+                        React.createElement("th", { rowSpan: 2 }, "Name of Senior Citizen (SC)"),
+                        React.createElement("th", { rowSpan: 2 }, "OSCA ID No./ SC ID No."),
+                        React.createElement("th", { rowSpan: 2 }, "SC TIN"),
+                        React.createElement("th", { rowSpan: 2 }, "SI / OR Number"),
+                        React.createElement("th", { rowSpan: 2 }, "Sales (inclusive of VAT)"),
+                        React.createElement("th", { rowSpan: 2 }, "VAT Amount"),
+                        React.createElement("th", { rowSpan: 2 }, "VAT Exempt Sales"),
+                        React.createElement("th", { colSpan: 2 }, "Deductions"),
+                        React.createElement("th", { rowSpan: 2 }, "Net Sales")),
+                    React.createElement("tr", { className: "nested-row", style: { fontWeight: 'bold' } },
+                        React.createElement("td", null, "5%"),
+                        React.createElement("td", null, "20%")),
                     rows)))));
 };
-exports.printBirReportSC = printBirReportSC;

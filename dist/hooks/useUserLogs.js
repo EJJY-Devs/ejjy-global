@@ -1,15 +1,13 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-const react_query_1 = require("react-query");
-const globals_1 = require("../globals");
-const services_1 = require("../services");
-const helper_1 = require("./helper");
+import { useQuery } from 'react-query';
+import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from '../globals';
+import { UserLogsService } from '../services';
+import { wrapServiceWithCatch } from './helper';
 const useUserLogs = (data = {}) => {
     const { params, options } = data;
-    return (0, react_query_1.useQuery)(['useUserLogs', params], () => (0, helper_1.wrapServiceWithCatch)(services_1.UserLogsService.list({
+    return useQuery(['useUserLogs', params], () => wrapServiceWithCatch(UserLogsService.list({
         acting_user_id: params === null || params === void 0 ? void 0 : params.actingUserId,
-        page: (params === null || params === void 0 ? void 0 : params.page) || globals_1.DEFAULT_PAGE,
-        page_size: (params === null || params === void 0 ? void 0 : params.pageSize) || globals_1.DEFAULT_PAGE_SIZE,
+        page: (params === null || params === void 0 ? void 0 : params.page) || DEFAULT_PAGE,
+        page_size: (params === null || params === void 0 ? void 0 : params.pageSize) || DEFAULT_PAGE_SIZE,
         time_range: params === null || params === void 0 ? void 0 : params.timeRange,
         type: params === null || params === void 0 ? void 0 : params.type,
     })), Object.assign({ placeholderData: {
@@ -20,4 +18,4 @@ const useUserLogs = (data = {}) => {
             total: query.count,
         }) }, options));
 };
-exports.default = useUserLogs;
+export default useUserLogs;

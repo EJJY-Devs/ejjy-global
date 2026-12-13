@@ -1,13 +1,10 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.useTransactionProducts = void 0;
-const react_query_1 = require("react-query");
-const globals_1 = require("../globals");
-const services_1 = require("../services");
-const helper_1 = require("./helper");
-const useTransactionProducts = (data = {}) => {
+import { useQuery } from 'react-query';
+import { timeRangeTypes } from '../globals';
+import { TransactionProductsService } from '../services';
+import { wrapServiceWithCatch } from './helper';
+export const useTransactionProducts = (data = {}) => {
     const { params, options, serviceOptions } = data;
-    return (0, react_query_1.useQuery)([
+    return useQuery([
         'useTransactionProducts',
         params === null || params === void 0 ? void 0 : params.isVatExempted,
         params === null || params === void 0 ? void 0 : params.orNumber,
@@ -16,13 +13,13 @@ const useTransactionProducts = (data = {}) => {
         params === null || params === void 0 ? void 0 : params.statuses,
         params === null || params === void 0 ? void 0 : params.timeRange,
         params === null || params === void 0 ? void 0 : params.branchId,
-    ], () => (0, helper_1.wrapServiceWithCatch)(services_1.TransactionProductsService.list({
+    ], () => wrapServiceWithCatch(TransactionProductsService.list({
         is_vat_exempted: params === null || params === void 0 ? void 0 : params.isVatExempted,
         or_number: params === null || params === void 0 ? void 0 : params.orNumber,
         page_size: params === null || params === void 0 ? void 0 : params.pageSize,
         page: params === null || params === void 0 ? void 0 : params.page,
         statuses: params === null || params === void 0 ? void 0 : params.statuses,
-        time_range: (params === null || params === void 0 ? void 0 : params.timeRange) || globals_1.timeRangeTypes.DAILY,
+        time_range: (params === null || params === void 0 ? void 0 : params.timeRange) || timeRangeTypes.DAILY,
         branch_id: params === null || params === void 0 ? void 0 : params.branchId,
     }, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.baseURL, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.type)), Object.assign({ placeholderData: {
             results: [],
@@ -32,5 +29,4 @@ const useTransactionProducts = (data = {}) => {
             total: query.count,
         }) }, options));
 };
-exports.useTransactionProducts = useTransactionProducts;
-exports.default = exports.useTransactionProducts;
+export default useTransactionProducts;

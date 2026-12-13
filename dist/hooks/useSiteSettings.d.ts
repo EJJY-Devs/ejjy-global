@@ -8,7 +8,7 @@ import { AxiosErrorResponse } from '../services/interfaces';
 declare const useSiteSettings: (data?: UseListQuery<SiteSettings, CamelCasedProperties<Params>, UseQueryOptions<SiteSettings>>) => import("react-query").UseQueryResult<SiteSettings, unknown>;
 export declare const useSiteSettingsEdit: (options?: UseMutationOptions<AxiosResponse<void>, AxiosErrorResponse, CamelCasedProperties<Edit & {
     id: number;
-}>>, baseURL?: string) => import("react-query").UseMutationResult<AxiosResponse<void>, AxiosErrorResponse<any>, {
+}>>, baseURL?: string) => import("react-query").UseMutationResult<AxiosResponse<void, any, {}, any>, AxiosErrorResponse<any>, {
     addressOfTaxPayer: string;
     appDescription: string;
     closeDayDeadline: string;

@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,23 +7,18 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.renderA4SinglePagePdf = exports.PDF_WRAPPER_PADDING_PX = exports.PDF_WRAPPER_WIDTH_PX = exports.PDF_PAGE_HEIGHT_PX = exports.PDF_PAGE_WIDTH_PX = void 0;
-const html2canvas_1 = __importDefault(require("html2canvas"));
-const jspdf_1 = __importDefault(require("jspdf"));
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 // True A4 page size at 96dpi (210mm x 297mm). Ported from ejjy-backoffice's
 // src/screens/Shared/Accounting/printing/renderA4SinglePagePdf.ts, which
 // already solved the "A4 content overflows to a second page" bug there —
 // this is the same fix, made available to every A4-whole/A4CW PF D item
 // that lives in ejjy-global (the BIR-family reports) instead of being
 // duplicated locally.
-exports.PDF_PAGE_WIDTH_PX = 794;
-exports.PDF_PAGE_HEIGHT_PX = 1123;
-exports.PDF_WRAPPER_WIDTH_PX = 714;
-exports.PDF_WRAPPER_PADDING_PX = 32;
+export const PDF_PAGE_WIDTH_PX = 794;
+export const PDF_PAGE_HEIGHT_PX = 1123;
+export const PDF_WRAPPER_WIDTH_PX = 714;
+export const PDF_WRAPPER_PADDING_PX = 32;
 const PDF_MARGIN_PX = 20;
 // Supersample the capture so scaled-down text/lines stay crisp.
 const RENDER_SCALE = 2;
@@ -45,12 +39,12 @@ const RENDER_SCALE = 2;
  *   far more legible shrunk onto landscape than portrait, so pass 'l' for
  *   those; the portrait E1 summary keeps the default.
  */
-const renderA4SinglePagePdf = ({ html, title, widthPx = exports.PDF_WRAPPER_WIDTH_PX, orientation = 'p', }) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a;
+export const renderA4SinglePagePdf = (_a) => __awaiter(void 0, [_a], void 0, function* ({ html, title, widthPx = PDF_WRAPPER_WIDTH_PX, orientation = 'p', }) {
+    var _b;
     // Page dimensions follow the requested orientation: portrait keeps A4's
     // natural 794 x 1123; landscape swaps to 1123 x 794.
-    const pageWidth = orientation === 'l' ? exports.PDF_PAGE_HEIGHT_PX : exports.PDF_PAGE_WIDTH_PX;
-    const pageHeight = orientation === 'l' ? exports.PDF_PAGE_WIDTH_PX : exports.PDF_PAGE_HEIGHT_PX;
+    const pageWidth = orientation === 'l' ? PDF_PAGE_HEIGHT_PX : PDF_PAGE_WIDTH_PX;
+    const pageHeight = orientation === 'l' ? PDF_PAGE_WIDTH_PX : PDF_PAGE_HEIGHT_PX;
     const container = document.createElement('div');
     container.style.position = 'fixed';
     container.style.top = '0';
@@ -60,10 +54,10 @@ const renderA4SinglePagePdf = ({ html, title, widthPx = exports.PDF_WRAPPER_WIDT
     container.innerHTML = html;
     document.body.appendChild(container);
     try {
-        if ((_a = document.fonts) === null || _a === void 0 ? void 0 : _a.ready) {
+        if ((_b = document.fonts) === null || _b === void 0 ? void 0 : _b.ready) {
             yield document.fonts.ready;
         }
-        const canvas = yield (0, html2canvas_1.default)(container, {
+        const canvas = yield html2canvas(container, {
             scale: RENDER_SCALE,
             backgroundColor: '#ffffff',
             useCORS: true,
@@ -77,7 +71,7 @@ const renderA4SinglePagePdf = ({ html, title, widthPx = exports.PDF_WRAPPER_WIDT
         const renderHeight = contentHeightPx * fitScale;
         const x = Math.max(0, (pageWidth - renderWidth) / 2);
         const y = PDF_MARGIN_PX;
-        const pdf = new jspdf_1.default({
+        const pdf = new jsPDF({
             orientation,
             unit: 'px',
             format: [pageWidth, pageHeight],
@@ -91,4 +85,3 @@ const renderA4SinglePagePdf = ({ html, title, widthPx = exports.PDF_WRAPPER_WIDT
         document.body.removeChild(container);
     }
 });
-exports.renderA4SinglePagePdf = renderA4SinglePagePdf;

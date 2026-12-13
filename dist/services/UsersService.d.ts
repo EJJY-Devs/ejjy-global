@@ -37,13 +37,13 @@ export interface UserPendingApproval {
 declare const service: {
     list: (params: Params, baseURL?: string, serviceType?: ServiceType) => Promise<ListResponseData<User>>;
     retrieve: (id: number, baseURL?: string) => Promise<User>;
-    authenticateAnAction: (body: AuthenticateAnAction, baseURL?: string) => Promise<import("axios").AxiosResponse<User>>;
-    create: (body: Modify, baseURL?: string) => Promise<import("axios").AxiosResponse<User>>;
-    edit: (id: number, body: Modify, baseURL?: string) => Promise<import("axios").AxiosResponse<User>>;
-    delete: (id: number, baseURL?: string) => Promise<import("axios").AxiosResponse<any>>;
-    requestUserTypeChange: (id: number, body: RequestUserTypeChange, baseURL?: string) => Promise<import("axios").AxiosResponse<boolean>>;
-    requestUserDeletion: (id: number, baseURL?: string) => Promise<import("axios").AxiosResponse<boolean>>;
-    approveUserPendingApproval: (id: number, body: UserPendingApproval, baseURL?: string) => Promise<import("axios").AxiosResponse<boolean>>;
-    declineUserPendingApproval: (id: number, body: UserPendingApproval, baseURL?: string) => Promise<import("axios").AxiosResponse<boolean>>;
+    authenticateAnAction: (body: AuthenticateAnAction, baseURL?: string) => Promise<import("axios").AxiosResponse<User, any, {}, any>>;
+    create: (body: Modify, baseURL?: string) => Promise<import("axios").AxiosResponse<User, any, {}, any>>;
+    edit: (id: number, body: Modify, baseURL?: string) => Promise<import("axios").AxiosResponse<User, any, {}, any>>;
+    delete: (id: number, baseURL?: string) => Promise<import("axios").AxiosResponse<any, any, {}, any>>;
+    requestUserTypeChange: (id: number, body: RequestUserTypeChange, baseURL?: string) => Promise<import("axios").AxiosResponse<boolean, any, {}, any>>;
+    requestUserDeletion: (id: number, baseURL?: string) => Promise<import("axios").AxiosResponse<boolean, any, {}, any>>;
+    approveUserPendingApproval: (id: number, body: UserPendingApproval, baseURL?: string) => Promise<import("axios").AxiosResponse<boolean, any, {}, any>>;
+    declineUserPendingApproval: (id: number, body: UserPendingApproval, baseURL?: string) => Promise<import("axios").AxiosResponse<boolean, any, {}, any>>;
 };
 export default service;

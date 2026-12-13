@@ -1,16 +1,13 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.useCashBreakdownCreate = void 0;
-const react_query_1 = require("react-query");
-const globals_1 = require("../globals");
-const services_1 = require("../services");
-const helper_1 = require("./helper");
+import { useMutation, useQuery } from 'react-query';
+import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from '../globals';
+import { CashBreakdownsService } from '../services';
+import { wrapServiceWithCatch } from './helper';
 const useCashBreakdowns = (data = {}) => {
     const { params, options, serviceOptions } = data;
-    return (0, react_query_1.useQuery)(['useCashBreakdowns', params], () => (0, helper_1.wrapServiceWithCatch)(services_1.CashBreakdownsService.list({
+    return useQuery(['useCashBreakdowns', params], () => wrapServiceWithCatch(CashBreakdownsService.list({
         cashiering_session_id: params === null || params === void 0 ? void 0 : params.cashieringSessionId,
-        page: (params === null || params === void 0 ? void 0 : params.page) || globals_1.DEFAULT_PAGE,
-        page_size: (params === null || params === void 0 ? void 0 : params.pageSize) || globals_1.DEFAULT_PAGE_SIZE,
+        page: (params === null || params === void 0 ? void 0 : params.page) || DEFAULT_PAGE,
+        page_size: (params === null || params === void 0 ? void 0 : params.pageSize) || DEFAULT_PAGE_SIZE,
     }, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.baseURL)), Object.assign({ placeholderData: {
             results: [],
             count: 0,
@@ -19,7 +16,7 @@ const useCashBreakdowns = (data = {}) => {
             total: query.count,
         }) }, options));
 };
-const useCashBreakdownCreate = () => (0, react_query_1.useMutation)((body) => services_1.CashBreakdownsService.create({
+export const useCashBreakdownCreate = () => useMutation((body) => CashBreakdownsService.create({
     bills_100: body.bills100,
     bills_1000: body.bills1000,
     bills_20: body.bills20,
@@ -61,5 +58,4 @@ const useCashBreakdownCreate = () => (0, react_query_1.useMutation)((body) => se
     remarks: body.remarks,
     type: body.type,
 }));
-exports.useCashBreakdownCreate = useCashBreakdownCreate;
-exports.default = useCashBreakdowns;
+export default useCashBreakdowns;

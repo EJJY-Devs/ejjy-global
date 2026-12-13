@@ -1,6 +1,7 @@
+import { signWithKey } from './qzSign';
 export const authenticateQZTray = (qz: any) => {
 	// Authentication setup
-	qz.security.setCertificatePromise(function (resolve: any, reject: any) {
+	qz.security.setCertificatePromise(function (resolve: any) {
 		resolve(
 			'-----BEGIN CERTIFICATE-----\n' +
 				'MIID0TCCArmgAwIBAgIUaDAsSKn5X23jaK5xvesh/G+dG9YwDQYJKoZIhvcNAQEL\n' +
@@ -28,7 +29,6 @@ export const authenticateQZTray = (qz: any) => {
 		);
 	});
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const privateKey =
 		'-----BEGIN PRIVATE KEY-----\n' +
 		'MIIEvwIBADANBgkqhkiG9w0BAQEFAASCBKkwggSlAgEAAoIBAQDl8JPChLBfKjHa\n' +
@@ -63,15 +63,7 @@ export const authenticateQZTray = (qz: any) => {
 	qz.security.setSignaturePromise(function (toSign: any) {
 		return function (resolve: any, reject: any) {
 			try {
-				const pk = eval('KEYUTIL.getKey(privateKey);');
-				const sig = eval(
-					'new KJUR.crypto.Signature({"alg": "SHA512withRSA"});',
-				);
-				sig.init(pk);
-				sig.updateString(toSign);
-				// eslint-disable-next-line @typescript-eslint/no-unused-vars
-				const hex = sig.sign();
-				resolve(eval('stob64(hextorstr(hex))'));
+				signWithKey(privateKey, toSign).then(resolve).catch(reject);
 			} catch (err) {
 				console.error(err);
 				reject(err);

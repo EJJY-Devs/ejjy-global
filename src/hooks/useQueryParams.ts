@@ -28,6 +28,8 @@ const useQueryParams = ({ onParamsCheck }: Props = {}) => {
 				}),
 			});
 		}
+		// Only once, to put the defaults in the address on the first render
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	/**

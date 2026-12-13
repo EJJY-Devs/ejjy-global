@@ -1,26 +1,20 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.printOrderSlip = void 0;
-const dayjs_1 = __importDefault(require("dayjs"));
-const globals_1 = require("../../globals");
-const utils_1 = require("../../utils");
-const helper_receipt_1 = require("../helper-receipt");
+import dayjs from 'dayjs';
+import { quantityTypes } from '../../globals';
+import { formatDateTime, getFullName, getOrderSlipStatusBranchManagerText, } from '../../utils';
+import { getHeader, getPageStyle, print, appendHtmlElement, } from '../helper-receipt';
 // TODO: Finalize once feature is back
-const printOrderSlip = (orderSlip, products, user, quantityType, siteSettings, isPdf = false) => {
+export const printOrderSlip = (orderSlip, products, user, quantityType, siteSettings, isPdf = false) => {
     var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l;
     const data = `
-		<div className="container" style="${(0, helper_receipt_1.getPageStyle)('width: 380px')}">
-    ${(0, helper_receipt_1.getHeader)(siteSettings, undefined, 'ORDER SLIP')}
+		<div className="container" style="${getPageStyle('width: 380px')}">
+    ${getHeader(siteSettings, undefined, 'ORDER SLIP')}
 
 			<br />
 
 			<table style="width: 100%;">
 				<tr>
 					<td>Date & Time Requested:</td>
-					<td style="text-align: right">${(0, utils_1.formatDateTime)(orderSlip === null || orderSlip === void 0 ? void 0 : orderSlip.datetime_created)}</td>
+					<td style="text-align: right">${formatDateTime(orderSlip === null || orderSlip === void 0 ? void 0 : orderSlip.datetime_created)}</td>
 				</tr>
 				<tr>
 					<td>Requesting Branch:</td>
@@ -40,7 +34,7 @@ const printOrderSlip = (orderSlip, products, user, quantityType, siteSettings, i
 				</tr>
 				<tr>
 					<td>Status:</td>
-					<td style="text-align: right">${(0, utils_1.getOrderSlipStatusBranchManagerText)((_j = orderSlip === null || orderSlip === void 0 ? void 0 : orderSlip.status) === null || _j === void 0 ? void 0 : _j.value, ((_k = orderSlip === null || orderSlip === void 0 ? void 0 : orderSlip.status) === null || _k === void 0 ? void 0 : _k.percentage_fulfilled) * 100, (_l = orderSlip === null || orderSlip === void 0 ? void 0 : orderSlip.delivery_receipt) === null || _l === void 0 ? void 0 : _l.status)}</td>
+					<td style="text-align: right">${getOrderSlipStatusBranchManagerText((_j = orderSlip === null || orderSlip === void 0 ? void 0 : orderSlip.status) === null || _j === void 0 ? void 0 : _j.value, ((_k = orderSlip === null || orderSlip === void 0 ? void 0 : orderSlip.status) === null || _k === void 0 ? void 0 : _k.percentage_fulfilled) * 100, (_l = orderSlip === null || orderSlip === void 0 ? void 0 : orderSlip.delivery_receipt) === null || _l === void 0 ? void 0 : _l.status)}</td>
 				</tr>
 			</table>
 
@@ -51,7 +45,7 @@ const printOrderSlip = (orderSlip, products, user, quantityType, siteSettings, i
 				<thead>
 					<tr>
 						<th style="text-align: left; font-weight: normal">NAME</th>
-						<th style="text-align: center; font-weight: normal">QTY REQUESTED<br/>(${quantityType === globals_1.quantityTypes.PIECE ? 'PCS' : 'BULK'})</th>
+						<th style="text-align: center; font-weight: normal">QTY REQUESTED<br/>(${quantityType === quantityTypes.PIECE ? 'PCS' : 'BULK'})</th>
 						<th style="text-align: right; font-weight: normal">QTY SERVED</th>
 					</tr>
 				</thead>
@@ -83,18 +77,17 @@ const printOrderSlip = (orderSlip, products, user, quantityType, siteSettings, i
 			<table style="width: 100%;">
 				<tr>
 					<td>Date & Time Printed:</td>
-					<td style="text-align: right">${(0, dayjs_1.default)().format('MM/DD/YYYY h:mmA')}</td>
+					<td style="text-align: right">${dayjs().format('MM/DD/YYYY h:mmA')}</td>
 				</tr>
 				<tr>
 					<td>Printed By:</td>
-					<td style="text-align: right">${(0, utils_1.getFullName)(user)}</td>
+					<td style="text-align: right">${getFullName(user)}</td>
 				</tr>
 			</table>
 		</div>
 	`;
     if (isPdf) {
-        return (0, helper_receipt_1.appendHtmlElement)(data);
+        return appendHtmlElement(data);
     }
-    (0, helper_receipt_1.print)(data, 'Order Slip');
+    print(data, 'Order Slip');
 };
-exports.printOrderSlip = printOrderSlip;

@@ -1,15 +1,12 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.useSiteSettingsEdit = void 0;
-const react_query_1 = require("react-query");
-const services_1 = require("../services");
-const helper_1 = require("./helper");
+import { useMutation, useQuery, } from 'react-query';
+import { SiteSettingsService } from '../services';
+import { wrapServiceWithCatch } from './helper';
 const SITE_SETTINGS_STALE_TIME = 5000;
 const useSiteSettings = (data = {}) => {
     const { params, options, serviceOptions } = data;
-    return (0, react_query_1.useQuery)(['useSiteSettings', params], () => (0, helper_1.wrapServiceWithCatch)(services_1.SiteSettingsService.retrieve({ branch_id: params === null || params === void 0 ? void 0 : params.branchId }, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.baseURL, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.type)), Object.assign({ refetchOnMount: 'always', staleTime: SITE_SETTINGS_STALE_TIME }, options));
+    return useQuery(['useSiteSettings', params], () => wrapServiceWithCatch(SiteSettingsService.retrieve({ branch_id: params === null || params === void 0 ? void 0 : params.branchId }, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.baseURL, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.type)), Object.assign({ refetchOnMount: 'always', staleTime: SITE_SETTINGS_STALE_TIME }, options));
 };
-const useSiteSettingsEdit = (options, baseURL) => (0, react_query_1.useMutation)(({ addressOfTaxPayer, appDescription, closeDayDeadline, closeSessionDeadline, contactNumber, id, isDiscountAllowedIfCredit, isManualInputAllowed, isMarkdownAllowedIfCredit, isTimeCheckerFeatureEnabled, logoBase64, posAccreditationDate, posAccreditationNumber, posAccreditationValidUntilDate, productVersion, proprietor, ptuDate, ptuNumber, ptuValidUntilDate, reportingPeriodDayOfMonth, resetCounterNotificationThresholdAmount, resetCounterNotificationThresholdInvoiceNumber, softwareDeveloper, softwareDeveloperAddress, softwareDeveloperTin, storeName, taxType, thankYouMessage, tin, }) => services_1.SiteSettingsService.edit(id, {
+export const useSiteSettingsEdit = (options, baseURL) => useMutation(({ addressOfTaxPayer, appDescription, closeDayDeadline, closeSessionDeadline, contactNumber, id, isDiscountAllowedIfCredit, isManualInputAllowed, isMarkdownAllowedIfCredit, isTimeCheckerFeatureEnabled, logoBase64, posAccreditationDate, posAccreditationNumber, posAccreditationValidUntilDate, productVersion, proprietor, ptuDate, ptuNumber, ptuValidUntilDate, reportingPeriodDayOfMonth, resetCounterNotificationThresholdAmount, resetCounterNotificationThresholdInvoiceNumber, softwareDeveloper, softwareDeveloperAddress, softwareDeveloperTin, storeName, taxType, thankYouMessage, tin, }) => SiteSettingsService.edit(id, {
     address_of_tax_payer: addressOfTaxPayer,
     app_description: appDescription,
     close_day_deadline: closeDayDeadline,
@@ -39,5 +36,4 @@ const useSiteSettingsEdit = (options, baseURL) => (0, react_query_1.useMutation)
     thank_you_message: thankYouMessage,
     tin,
 }, baseURL), options);
-exports.useSiteSettingsEdit = useSiteSettingsEdit;
-exports.default = useSiteSettings;
+export default useSiteSettings;

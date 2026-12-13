@@ -1,13 +1,10 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.useXReadReportCreate = void 0;
-const react_query_1 = require("react-query");
-const globals_1 = require("../globals");
-const services_1 = require("../services");
-const helper_1 = require("./helper");
+import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from '../globals';
+import { XReadReportsService } from '../services';
+import { wrapServiceWithCatch } from './helper';
 const useXReadReports = (data = {}) => {
     const { params, options, serviceOptions } = data;
-    return (0, react_query_1.useQuery)([
+    return useQuery([
         'useXReadReports',
         params === null || params === void 0 ? void 0 : params.branchMachineId,
         params === null || params === void 0 ? void 0 : params.branchMachineName,
@@ -15,12 +12,12 @@ const useXReadReports = (data = {}) => {
         params === null || params === void 0 ? void 0 : params.pageSize,
         params === null || params === void 0 ? void 0 : params.page,
         params === null || params === void 0 ? void 0 : params.timeRange,
-    ], () => (0, helper_1.wrapServiceWithCatch)(services_1.XReadReportsService.list({
+    ], () => wrapServiceWithCatch(XReadReportsService.list({
         branch_machine_id: params === null || params === void 0 ? void 0 : params.branchMachineId,
         branch_machine_name: params === null || params === void 0 ? void 0 : params.branchMachineName,
         is_with_daily_sales_data: params === null || params === void 0 ? void 0 : params.isWithDailySalesData,
-        page_size: (params === null || params === void 0 ? void 0 : params.pageSize) || globals_1.DEFAULT_PAGE_SIZE,
-        page: (params === null || params === void 0 ? void 0 : params.page) || globals_1.DEFAULT_PAGE,
+        page_size: (params === null || params === void 0 ? void 0 : params.pageSize) || DEFAULT_PAGE_SIZE,
+        page: (params === null || params === void 0 ? void 0 : params.page) || DEFAULT_PAGE,
         time_range: params === null || params === void 0 ? void 0 : params.timeRange,
     }, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.baseURL)), Object.assign({ placeholderData: {
             results: [],
@@ -30,9 +27,9 @@ const useXReadReports = (data = {}) => {
             total: query.count,
         }) }, options));
 };
-const useXReadReportCreate = () => {
-    const queryClient = (0, react_query_1.useQueryClient)();
-    return (0, react_query_1.useMutation)(({ branchMachineId, date, userId }) => services_1.XReadReportsService.create({
+export const useXReadReportCreate = () => {
+    const queryClient = useQueryClient();
+    return useMutation(({ branchMachineId, date, userId }) => XReadReportsService.create({
         branch_machine_id: branchMachineId,
         date,
         user_id: userId,
@@ -42,5 +39,4 @@ const useXReadReportCreate = () => {
         },
     });
 };
-exports.useXReadReportCreate = useXReadReportCreate;
-exports.default = useXReadReports;
+export default useXReadReports;

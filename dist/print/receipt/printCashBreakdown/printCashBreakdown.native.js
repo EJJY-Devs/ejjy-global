@@ -1,123 +1,119 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.printCashBreakdownNative = void 0;
-const utils_1 = require("../../../utils");
-const globals_1 = require("../../../globals");
-const helper_escpos_1 = require("../../helper-escpos");
-const helper_receipt_1 = require("../../helper-receipt");
-const escpos_enum_1 = require("../../utils/escpos.enum");
-const printCashIn_native_1 = require("../printCashIn/printCashIn.native");
-const printCashCollection_native_1 = require("../printCashCollection/printCashCollection.native");
-const printCashBreakdownNative = ({ cashBreakdown, siteSettings, user, cashInDrawerSummary, }) => [
+import { CASH_BREAKDOWN_BILLS, CASH_BREAKDOWN_COINS, formatInPeso, formatDateTime, getCashBreakdownTotals, getCashInDrawerTotals, getCashBreakdownTypeDescription, } from '../../../utils';
+import { cashBreakdownCategories, cashBreakdownTypes } from '../../../globals';
+import { generateItemBlockCommands, generateReceiptFooterCommands, generateReceiptHeaderCommands, printCenter, generateThreeColumnLine, } from '../../helper-escpos';
+import { PESO_SIGN } from '../../helper-receipt';
+import { EscPosCommands } from '../../utils/escpos.enum';
+import { generateCashInContentCommands } from '../printCashIn/printCashIn.native';
+import { generateCashCollectionContentCommands } from '../printCashCollection/printCashCollection.native';
+export const printCashBreakdownNative = ({ cashBreakdown, siteSettings, user, cashInDrawerSummary, }) => [
     ...generateCashBreakdownContentCommands(cashBreakdown, siteSettings, user, cashInDrawerSummary),
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
-    escpos_enum_1.EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
+    EscPosCommands.LINE_BREAK,
 ];
-exports.printCashBreakdownNative = printCashBreakdownNative;
 const generateCashBreakdownContentCommands = (cashBreakdown, siteSettings, user, cashInDrawerSummary) => {
     // Cash In and Cash Collection are voucher-style receipts, not
     // denomination (coins/bills) breakdowns — Opening Fund (start_session)
     // and Cash in Drawer (end_session) keep the denomination table below
     // untouched.
-    if (cashBreakdown.category === globals_1.cashBreakdownCategories.CASH_IN &&
-        cashBreakdown.type === globals_1.cashBreakdownTypes.MID_SESSION) {
-        return (0, printCashIn_native_1.generateCashInContentCommands)(cashBreakdown, siteSettings, user);
+    if (cashBreakdown.category === cashBreakdownCategories.CASH_IN &&
+        cashBreakdown.type === cashBreakdownTypes.MID_SESSION) {
+        return generateCashInContentCommands(cashBreakdown, siteSettings, user);
     }
-    if (cashBreakdown.category === globals_1.cashBreakdownCategories.CASH_BREAKDOWN &&
-        cashBreakdown.type === globals_1.cashBreakdownTypes.MID_SESSION) {
-        return (0, printCashCollection_native_1.generateCashCollectionContentCommands)(cashBreakdown, siteSettings, user);
+    if (cashBreakdown.category === cashBreakdownCategories.CASH_BREAKDOWN &&
+        cashBreakdown.type === cashBreakdownTypes.MID_SESSION) {
+        return generateCashCollectionContentCommands(cashBreakdown, siteSettings, user);
     }
     const commands = [];
     // Header
-    commands.push(...(0, helper_escpos_1.generateReceiptHeaderCommands)({
+    commands.push(...generateReceiptHeaderCommands({
         branchMachine: cashBreakdown.branch_machine,
-        title: (0, utils_1.getCashBreakdownTypeDescription)(cashBreakdown.category, cashBreakdown.type),
+        title: getCashBreakdownTypeDescription(cashBreakdown.category, cashBreakdown.type),
     }));
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+    commands.push(EscPosCommands.LINE_BREAK);
     // Table headers
-    commands.push((0, helper_escpos_1.generateThreeColumnLine)('DENOM', 'QTY', 'AMOUNT'));
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
-    commands.push((0, helper_escpos_1.printCenter)('----------------------------------------'));
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
-    const { coinsTotal, billsTotal, total } = (0, utils_1.getCashBreakdownTotals)(cashBreakdown);
+    commands.push(generateThreeColumnLine('DENOM', 'QTY', 'AMOUNT'));
+    commands.push(EscPosCommands.LINE_BREAK);
+    commands.push(printCenter('----------------------------------------'));
+    commands.push(EscPosCommands.LINE_BREAK);
+    const { coinsTotal, billsTotal, total } = getCashBreakdownTotals(cashBreakdown);
     const pushDenominationSection = (title, denominations, subtotal) => {
         commands.push(title);
-        commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+        commands.push(EscPosCommands.LINE_BREAK);
         denominations.forEach(({ key, value }) => {
             const quantity = cashBreakdown[key];
             if (quantity > 0) {
-                commands.push((0, helper_escpos_1.generateThreeColumnLine)(`${helper_receipt_1.PESO_SIGN} ${(0, utils_1.formatInPeso)(value, '')}`, quantity.toString(), (0, utils_1.formatInPeso)(value * quantity, '')));
-                commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+                commands.push(generateThreeColumnLine(`${PESO_SIGN} ${formatInPeso(value, '')}`, quantity.toString(), formatInPeso(value * quantity, '')));
+                commands.push(EscPosCommands.LINE_BREAK);
             }
         });
-        commands.push(...(0, helper_escpos_1.generateItemBlockCommands)([
+        commands.push(...generateItemBlockCommands([
             {
                 label: `${title} SUBTOTAL`,
-                value: (0, utils_1.formatInPeso)(subtotal, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(subtotal, PESO_SIGN),
             },
         ]));
-        commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+        commands.push(EscPosCommands.LINE_BREAK);
     };
-    pushDenominationSection('COINS', utils_1.CASH_BREAKDOWN_COINS, coinsTotal);
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
-    pushDenominationSection('BILLS', utils_1.CASH_BREAKDOWN_BILLS, billsTotal);
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+    pushDenominationSection('COINS', CASH_BREAKDOWN_COINS, coinsTotal);
+    commands.push(EscPosCommands.LINE_BREAK);
+    pushDenominationSection('BILLS', CASH_BREAKDOWN_BILLS, billsTotal);
+    commands.push(EscPosCommands.LINE_BREAK);
     // Total
-    commands.push((0, helper_escpos_1.printCenter)('----------------------------------------'));
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
-    const drawerTotals = (0, utils_1.getCashInDrawerTotals)(cashBreakdown, total, cashInDrawerSummary);
+    commands.push(printCenter('----------------------------------------'));
+    commands.push(EscPosCommands.LINE_BREAK);
+    const drawerTotals = getCashInDrawerTotals(cashBreakdown, total, cashInDrawerSummary);
     if (drawerTotals) {
         const { ePayments, others, remittance } = drawerTotals;
-        commands.push(...(0, helper_escpos_1.generateItemBlockCommands)([
+        commands.push(...generateItemBlockCommands([
             {
                 label: 'TOTAL CASH ON HAND',
-                value: (0, utils_1.formatInPeso)(total, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(total, PESO_SIGN),
             },
             {
                 label: 'TOTAL E-PAYMENTS',
-                value: (0, utils_1.formatInPeso)(ePayments, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(ePayments, PESO_SIGN),
             },
             ...(others !== undefined
-                ? [{ label: 'OTHERS', value: (0, utils_1.formatInPeso)(others, helper_receipt_1.PESO_SIGN) }]
+                ? [{ label: 'OTHERS', value: formatInPeso(others, PESO_SIGN) }]
                 : []),
             {
                 label: 'TOTAL REMITTANCE',
-                value: (0, utils_1.formatInPeso)(remittance, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(remittance, PESO_SIGN),
             },
         ]));
     }
     else {
-        commands.push(...(0, helper_escpos_1.generateItemBlockCommands)([
+        commands.push(...generateItemBlockCommands([
             {
                 label: 'TOTAL',
-                value: (0, utils_1.formatInPeso)(total, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(total, PESO_SIGN),
             },
         ]));
     }
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+    commands.push(EscPosCommands.LINE_BREAK);
     // Date and time
-    commands.push(`GDT: ${(0, utils_1.formatDateTime)(cashBreakdown.datetime_created)}`);
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+    commands.push(`GDT: ${formatDateTime(cashBreakdown.datetime_created)}`);
+    commands.push(EscPosCommands.LINE_BREAK);
     // Print details (user information)
     if (user) {
         const userName = `${user.first_name} ${user.last_name}`.trim();
         const userEmployee = user.employee_id ? ` (${user.employee_id})` : '';
         commands.push(`PU: ${userName}${userEmployee}`);
-        commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+        commands.push(EscPosCommands.LINE_BREAK);
     }
     // Remarks for specific categories
-    if ((cashBreakdown.category === globals_1.cashBreakdownCategories.CASH_IN ||
-        cashBreakdown.category === globals_1.cashBreakdownCategories.PRINT_ONLY) &&
+    if ((cashBreakdown.category === cashBreakdownCategories.CASH_IN ||
+        cashBreakdown.category === cashBreakdownCategories.PRINT_ONLY) &&
         cashBreakdown.remarks) {
         commands.push(`Remarks: ${cashBreakdown.remarks}`);
-        commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+        commands.push(EscPosCommands.LINE_BREAK);
     }
-    commands.push(escpos_enum_1.EscPosCommands.LINE_BREAK);
+    commands.push(EscPosCommands.LINE_BREAK);
     // Footer
-    commands.push(...(0, helper_escpos_1.generateReceiptFooterCommands)(siteSettings));
+    commands.push(...generateReceiptFooterCommands(siteSettings));
     return commands;
 };

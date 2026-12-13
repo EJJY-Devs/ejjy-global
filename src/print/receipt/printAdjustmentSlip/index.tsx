@@ -14,7 +14,7 @@ export const printAdjustmentSlip = (
 		return printAdjustmentSlipHtml(printAdjustmentSlipDetails) || '';
 	}
 
-	let data: string | string[] = '';
+	let data: string | string[];
 
 	if (printingType === printingTypes.HTML) {
 		data = printAdjustmentSlipHtml(printAdjustmentSlipDetails) || '';

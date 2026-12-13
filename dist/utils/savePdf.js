@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,8 +7,6 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.savePdf = void 0;
 const ensurePdfExtension = (fileName) => fileName.toLowerCase().endsWith('.pdf') ? fileName : `${fileName}.pdf`;
 const anchorDownload = (blob, fileName) => {
     const url = URL.createObjectURL(blob);
@@ -27,7 +24,7 @@ const anchorDownload = (blob, fileName) => {
  * Falls back to the classic anchor download (straight to Downloads) when the
  * picker is unavailable, cancelled-via-error, or otherwise fails.
  */
-const savePdf = (pdf, fileName) => __awaiter(void 0, void 0, void 0, function* () {
+export const savePdf = (pdf, fileName) => __awaiter(void 0, void 0, void 0, function* () {
     const safeName = ensurePdfExtension(fileName || 'Document');
     const blob = pdf.output('blob');
     const showSaveFilePicker = window.showSaveFilePicker;
@@ -68,4 +65,3 @@ const savePdf = (pdf, fileName) => __awaiter(void 0, void 0, void 0, function* (
     }
     anchorDownload(blob, safeName);
 });
-exports.savePdf = savePdf;

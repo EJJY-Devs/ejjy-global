@@ -1,5 +1,5 @@
 import { Button } from 'antd';
-import Table, { ColumnsType } from 'antd/lib/table';
+import Table from 'antd/lib/table';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
 	DEFAULT_PAGE,
@@ -131,7 +131,7 @@ export const BirAnnexTransactions = ({
 
 			setDataSource(data);
 		}
-	}, [transactions, category]);
+	}, [transactions, category, discountCode]);
 
 	const getColumns = useCallback((): any => {
 		const categoryColumnsMap = {

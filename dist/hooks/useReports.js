@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,30 +7,25 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.useGenerateReports = exports.useBulkExport = void 0;
-const dayjs_1 = __importDefault(require("dayjs"));
-const react_query_1 = require("react-query");
-const globals_1 = require("../globals");
-const helper_1 = require("../hooks/helper");
-const print_1 = require("../print");
-const services_1 = require("../services");
+import dayjs from 'dayjs';
+import { useMutation, useQuery } from 'react-query';
+import { DATE_FORMAT, DEFAULT_PAGE, MAX_PAGE_SIZE, transactionStatuses, } from '../globals';
+import { wrapServiceWithCatch } from '../hooks/helper';
+import { createSalesInvoiceTxt, createXReadTxt, createZReadTxt, } from '../print';
+import { ReportsService, TransactionsService, XReadReportsService, ZReadReportsService, } from '../services';
 const formatDateTime = (dateTime) => {
-    return dayjs_1.default.tz(dateTime).format('MMDDYYYY');
+    return dayjs.tz(dateTime).format('MMDDYYYY');
 };
 const formatMonth = (dateTime) => {
-    return dayjs_1.default.tz(dateTime).format('YYYY-MM');
+    return dayjs.tz(dateTime).format('YYYY-MM');
 };
 // Folder names land on disk as-is, so a branch machine's name has to be
 // sanitized into something every OS accepts as a path segment first —
 // strips/replaces characters invalid in Windows paths in particular.
 const sanitizeFolderSegment = (value) => value.replace(/[/\\:*?"<>|]/g, '_').trim();
 const VOID_STATUSES = [
-    globals_1.transactionStatuses.VOID_EDITED,
-    globals_1.transactionStatuses.VOID_CANCELLED,
+    transactionStatuses.VOID_EDITED,
+    transactionStatuses.VOID_CANCELLED,
 ];
 // Loops through every page of a paginated list endpoint (driven by the
 // response's `count`) so callers get the full result set matching the given
@@ -39,12 +33,10 @@ const VOID_STATUSES = [
 // given, is called after every page with the cumulative results fetched so
 // far vs. the total the endpoint reports, so a caller can render progress.
 const fetchAllPages = (list, params, onPage, baseURL) => __awaiter(void 0, void 0, void 0, function* () {
-    let page = globals_1.DEFAULT_PAGE;
+    let page = DEFAULT_PAGE;
     let results = [];
-    // eslint-disable-next-line no-constant-condition
     while (true) {
-        // eslint-disable-next-line no-await-in-loop
-        const response = yield list(Object.assign(Object.assign({}, params), { page, page_size: globals_1.MAX_PAGE_SIZE }), baseURL);
+        const response = yield list(Object.assign(Object.assign({}, params), { page, page_size: MAX_PAGE_SIZE }), baseURL);
         results = results.concat(response.results);
         onPage === null || onPage === void 0 ? void 0 : onPage(results.length, response.count);
         if (results.length >= response.count || response.results.length === 0) {
@@ -72,7 +64,7 @@ const chunkArray = (items, size) => {
     }
     return chunks;
 };
-const useBulkExport = () => (0, react_query_1.useMutation)(({ branchMachine, siteSettings, user, onProgress, since, until, groupByBranchMachine, readBaseURL, writeBaseURL, }) => __awaiter(void 0, void 0, void 0, function* () {
+export const useBulkExport = () => useMutation((_a) => __awaiter(void 0, [_a], void 0, function* ({ branchMachine, siteSettings, user, onProgress, since, until, groupByBranchMachine, readBaseURL, writeBaseURL, }) {
     // Fetch phase: each of the 3 reads gets an equal share of
     // FETCH_PHASE_WEIGHT, filled in proportionally to how much of
     // that read's own pages have come back so far.
@@ -99,14 +91,14 @@ const useBulkExport = () => (0, react_query_1.useMutation)(({ branchMachine, sit
     const sinceParams = since
         ? {
             time_range: [
-                dayjs_1.default.tz(since).format(globals_1.DATE_FORMAT),
-                (until ? dayjs_1.default.tz(until) : dayjs_1.default.tz()).format(globals_1.DATE_FORMAT),
+                dayjs.tz(since).format(DATE_FORMAT),
+                (until ? dayjs.tz(until) : dayjs.tz()).format(DATE_FORMAT),
             ].join(','),
         }
         : {};
     const [allTransactions, xreadReports, zreadReports] = yield Promise.all([
-        fetchAllPages(services_1.TransactionsService.list, Object.assign({ branch_machine_id: branchMachine.id, statuses: [
-                globals_1.transactionStatuses.FULLY_PAID,
+        fetchAllPages(TransactionsService.list, Object.assign({ branch_machine_id: branchMachine.id, statuses: [
+                transactionStatuses.FULLY_PAID,
                 ...VOID_STATUSES,
             ].join(',') }, sinceParams), (fetched, total) => reportFetchProgress(0, fetched, total), readBaseURL),
         // Deliberately omits is_with_daily_sales_data: the export
@@ -114,8 +106,8 @@ const useBulkExport = () => (0, react_query_1.useMutation)(({ branchMachine, sit
         // sales data has been generated/linked yet — passing `false`
         // here previously filtered the results down to only the
         // X-reads still missing daily sales data.
-        fetchAllPages(services_1.XReadReportsService.list, Object.assign({ branch_machine_id: branchMachine.id }, sinceParams), (fetched, total) => reportFetchProgress(1, fetched, total), readBaseURL),
-        fetchAllPages(services_1.ZReadReportsService.list, Object.assign({ branch_machine_id: branchMachine.id }, sinceParams), (fetched, total) => reportFetchProgress(2, fetched, total), readBaseURL),
+        fetchAllPages(XReadReportsService.list, Object.assign({ branch_machine_id: branchMachine.id }, sinceParams), (fetched, total) => reportFetchProgress(1, fetched, total), readBaseURL),
+        fetchAllPages(ZReadReportsService.list, Object.assign({ branch_machine_id: branchMachine.id }, sinceParams), (fetched, total) => reportFetchProgress(2, fetched, total), readBaseURL),
     ]);
     // Pin the fetch phase to exactly FETCH_PHASE_WEIGHT once it's
     // done, in case a source ended up with 0 total records (whose
@@ -154,7 +146,7 @@ const useBulkExport = () => (0, react_query_1.useMutation)(({ branchMachine, sit
         chunkArray(records, BULK_EXPORT_CHUNK_SIZE).forEach((chunk) => {
             requests.push({
                 recordCount: chunk.length,
-                run: (onUploadProgress) => services_1.ReportsService.bulkExportReports({ data: chunk.map(toData) }, onUploadProgress, writeBaseURL),
+                run: (onUploadProgress) => ReportsService.bulkExportReports({ data: chunk.map(toData) }, onUploadProgress, writeBaseURL),
             });
         });
     };
@@ -162,21 +154,21 @@ const useBulkExport = () => (0, react_query_1.useMutation)(({ branchMachine, sit
         pushBulkExportRequests(salesTransactions, (transaction) => ({
             folder_name: `${machineFolder}invoices/${formatMonth(transaction.invoice.datetime_created)}/${formatDateTime(transaction.invoice.datetime_created)}`,
             file_name: `Sales_Invoice_${transaction.invoice.or_number}.txt`,
-            contents: (0, print_1.createSalesInvoiceTxt)(transaction, siteSettings, true, true),
+            contents: createSalesInvoiceTxt(transaction, siteSettings, true, true),
         }));
     }
     if (xreadReports.length > 0) {
         pushBulkExportRequests(xreadReports, (report) => ({
             folder_name: `${machineFolder}reports/xread/${formatMonth(report.generation_datetime)}/${formatDateTime(report.generation_datetime)}`,
             file_name: `XReadReport_${formatDateTime(report.generation_datetime)}_${report.id}.txt`,
-            contents: (0, print_1.createXReadTxt)(report, siteSettings, user, true),
+            contents: createXReadTxt(report, siteSettings, user, true),
         }));
     }
     if (zreadReports.length > 0) {
         pushBulkExportRequests(zreadReports, (report) => ({
             folder_name: `${machineFolder}reports/zread/${formatMonth(report.generation_datetime)}/${formatDateTime(report.generation_datetime)}`,
             file_name: `ZReadReport_${formatDateTime(report.generation_datetime)}_${report.id}.txt`,
-            contents: (0, print_1.createZReadTxt)(report, siteSettings, user, true),
+            contents: createZReadTxt(report, siteSettings, user, true),
         }));
     }
     // Voided Invoices: the full invoice content for each voided
@@ -190,7 +182,7 @@ const useBulkExport = () => (0, react_query_1.useMutation)(({ branchMachine, sit
         pushBulkExportRequests(voidTransactionsWithInvoice, (transaction) => ({
             folder_name: `${machineFolder}reports/void/${formatMonth(transaction.invoice.datetime_created)}/${formatDateTime(transaction.invoice.datetime_created)}`,
             file_name: `Sales_Invoice_${transaction.invoice.or_number}.txt`,
-            contents: (0, print_1.createSalesInvoiceTxt)(transaction, siteSettings, true, true),
+            contents: createSalesInvoiceTxt(transaction, siteSettings, true, true),
         }));
     }
     const totalRecords = requests.reduce((sum, request) => sum + request.recordCount, 0);
@@ -201,15 +193,15 @@ const useBulkExport = () => (0, react_query_1.useMutation)(({ branchMachine, sit
     // completion if the browser can't report byte progress).
     let writeProgress = 0;
     const responses = [];
-    // eslint-disable-next-line no-restricted-syntax
     for (const request of requests) {
         const batchWeight = totalRecords > 0
             ? (request.recordCount / totalRecords) * WRITE_PHASE_WEIGHT
             : WRITE_PHASE_WEIGHT / requests.length;
         const batchStart = writeProgress;
-        // eslint-disable-next-line no-await-in-loop
         const response = yield request.run((event) => {
-            const fraction = event.total > 0 ? Math.min(event.loaded / event.total, 1) : 0;
+            var _a;
+            const total = (_a = event.total) !== null && _a !== void 0 ? _a : 0;
+            const fraction = total > 0 ? Math.min(event.loaded / total, 1) : 0;
             onProgress === null || onProgress === void 0 ? void 0 : onProgress(FETCH_PHASE_WEIGHT + batchStart + fraction * batchWeight);
         });
         writeProgress = batchStart + batchWeight;
@@ -219,8 +211,7 @@ const useBulkExport = () => (0, react_query_1.useMutation)(({ branchMachine, sit
     onProgress === null || onProgress === void 0 ? void 0 : onProgress(100);
     return responses;
 }), { mutationKey: ['bulkExportReports'] });
-exports.useBulkExport = useBulkExport;
-const useGenerateReports = ({ branchId, branchMachineId, userId, enabled, intervalMs, baseURL, }) => (0, react_query_1.useQuery)(['useGenerateReports', branchId, branchMachineId], () => (0, helper_1.wrapServiceWithCatch)(services_1.ReportsService.generate({
+export const useGenerateReports = ({ branchId, branchMachineId, userId, enabled, intervalMs, baseURL, }) => useQuery(['useGenerateReports', branchId, branchMachineId], () => wrapServiceWithCatch(ReportsService.generate({
     branch_id: branchId,
     branch_machine_id: branchMachineId,
     user_id: userId,
@@ -230,4 +221,3 @@ const useGenerateReports = ({ branchId, branchMachineId, userId, enabled, interv
     refetchIntervalInBackground: true,
     notifyOnChangeProps: [],
 });
-exports.useGenerateReports = useGenerateReports;

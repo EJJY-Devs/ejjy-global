@@ -1,22 +1,15 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.DiscountDisplay = void 0;
-const antd_1 = require("antd");
-const lodash_1 = __importDefault(require("lodash"));
-const react_1 = __importDefault(require("react"));
-const utils_1 = require("../../utils");
-const DiscountDisplay = ({ discountOption, overallDiscount }) => {
-    return (react_1.default.createElement(antd_1.Descriptions, { column: 1, size: "small", bordered: true },
-        react_1.default.createElement(antd_1.Descriptions.Item, { label: "Name" }, discountOption.name),
-        react_1.default.createElement(antd_1.Descriptions.Item, { label: "Type" },
-            lodash_1.default.upperFirst(discountOption.type),
+import { Descriptions } from 'antd';
+import _ from 'lodash';
+import React from 'react';
+import { formatInPeso } from '../../utils';
+export const DiscountDisplay = ({ discountOption, overallDiscount }) => {
+    return (React.createElement(Descriptions, { column: 1, size: "small", bordered: true },
+        React.createElement(Descriptions.Item, { label: "Name" }, discountOption.name),
+        React.createElement(Descriptions.Item, { label: "Type" },
+            _.upperFirst(discountOption.type),
             ' ',
             Number(discountOption.percentage) > 0
                 ? `${discountOption.percentage}%`
                 : ''),
-        react_1.default.createElement(antd_1.Descriptions.Item, { label: "Amount" }, (0, utils_1.formatInPeso)(overallDiscount))));
+        React.createElement(Descriptions.Item, { label: "Amount" }, formatInPeso(overallDiscount))));
 };
-exports.DiscountDisplay = DiscountDisplay;

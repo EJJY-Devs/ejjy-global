@@ -21,9 +21,9 @@ export type Modify = {
 declare const service: {
     list: (params: Params, baseURL?: string, serviceType?: ServiceType) => Promise<ListResponseData<BranchMachine>>;
     retrieve: (id: number, baseURL?: string, serviceType?: ServiceType) => Promise<BranchMachine>;
-    ping: (body: Ping) => Promise<import("axios").AxiosResponse<any>>;
-    create: (body: Modify, baseURL?: string) => Promise<import("axios").AxiosResponse<BranchMachine>>;
-    edit: (id: number, body: Modify, baseURL?: string) => Promise<import("axios").AxiosResponse<BranchMachine>>;
-    delete: (id: number, baseURL?: string) => Promise<import("axios").AxiosResponse<any>>;
+    ping: (body: Ping) => Promise<import("axios").AxiosResponse<any, Ping, {}, any>>;
+    create: (body: Modify, baseURL?: string) => Promise<import("axios").AxiosResponse<BranchMachine, any, {}, any>>;
+    edit: (id: number, body: Modify, baseURL?: string) => Promise<import("axios").AxiosResponse<BranchMachine, any, {}, any>>;
+    delete: (id: number, baseURL?: string) => Promise<import("axios").AxiosResponse<any, any, {}, any>>;
 };
 export default service;

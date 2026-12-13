@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import dayjs, { Dayjs } from 'dayjs';
 import React from 'react';
 import { SpecialDiscountCode, specialDiscountCodes } from '../../../globals';

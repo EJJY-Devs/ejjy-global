@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,16 +7,12 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-const jspdf_1 = __importDefault(require("jspdf"));
-const react_1 = require("react");
-const antd_1 = require("antd");
-const paperSizes_1 = require("../print/utils/paperSizes");
-const utils_1 = require("../utils");
-const usePdfPreviewModal_1 = __importDefault(require("./usePdfPreviewModal"));
+import jsPDF from 'jspdf';
+import { useRef, useState } from 'react';
+import { message } from 'antd';
+import { PDF_MARGIN_PX } from '../print/utils/paperSizes';
+import { savePdf } from '../utils';
+import usePdfPreviewModal from './usePdfPreviewModal';
 const FORMAT_WIDTH = 400;
 const FORMAT_HEIGHT = 2000;
 const JSPDF_SETTINGS = {
@@ -55,12 +50,12 @@ const fixHtml2CanvasFontMetrics = () => {
     document.head.appendChild(style);
 };
 const usePdf = ({ title = '', container, print, jsPdfSettings, htmlOptions, image, continuousPage = false, }) => {
-    const [htmlPdf, setHtmlPdf] = (0, react_1.useState)('');
-    const [isLoadingPdf, setLoadingPdf] = (0, react_1.useState)(false);
+    const [htmlPdf, setHtmlPdf] = useState('');
+    const [isLoadingPdf, setLoadingPdf] = useState(false);
     // Keep the most recently generated document so the preview modal's Download
     // button can reuse it (preserving the user gesture the folder picker needs)
     // instead of regenerating the PDF.
-    const lastPdfRef = (0, react_1.useRef)(null);
+    const lastPdfRef = useRef(null);
     const handlePdfAction = (actionCallback) => __awaiter(void 0, void 0, void 0, function* () {
         setLoadingPdf(true);
         try {
@@ -116,21 +111,21 @@ const usePdf = ({ title = '', container, print, jsPdfSettings, htmlOptions, imag
                 const [width, height] = settings.format;
                 // +1: jsPDF starts a new (empty) page for content that ends exactly
                 // at the bottom margin.
-                const pageHeight = Math.max(height, measureHtmlHeight(dataHtml) + paperSizes_1.PDF_MARGIN_PX * 2 + 1);
+                const pageHeight = Math.max(height, measureHtmlHeight(dataHtml) + PDF_MARGIN_PX * 2 + 1);
                 settings.format = [width, pageHeight];
                 settings.orientation = width > pageHeight ? 'l' : 'p';
             }
-            const pdf = new jspdf_1.default(settings);
+            const pdf = new jsPDF(settings);
             pdf.setProperties({ title });
             if (image) {
                 pdf.addImage(image.src, 'png', image.x, image.y, image.w, image.h);
             }
             fixHtml2CanvasFontMetrics();
-            yield pdf.html(dataHtml, Object.assign(Object.assign({ margin: paperSizes_1.PDF_MARGIN_PX }, htmlOptions), { callback }));
+            yield pdf.html(dataHtml, Object.assign(Object.assign({ margin: PDF_MARGIN_PX }, htmlOptions), { callback }));
         }
         catch (error) {
             console.error(error);
-            antd_1.message.error('Failed to generate the PDF. Please try again.');
+            message.error('Failed to generate the PDF. Please try again.');
         }
         finally {
             setLoadingPdf(false);
@@ -141,7 +136,7 @@ const usePdf = ({ title = '', container, print, jsPdfSettings, htmlOptions, imag
     const downloadPdf = () => {
         handlePdfAction((pdf) => {
             lastPdfRef.current = pdf;
-            void (0, utils_1.savePdf)(pdf, getFilename());
+            void savePdf(pdf, getFilename());
         });
     };
     // Reuse the already-generated document when the user hits Download from
@@ -149,13 +144,13 @@ const usePdf = ({ title = '', container, print, jsPdfSettings, htmlOptions, imag
     // for the folder picker and avoids re-rendering the PDF.
     const handlePreviewDownload = () => {
         if (lastPdfRef.current) {
-            void (0, utils_1.savePdf)(lastPdfRef.current, getFilename());
+            void savePdf(lastPdfRef.current, getFilename());
         }
         else {
             downloadPdf();
         }
     };
-    const { showPreview, pdfPreviewModal } = (0, usePdfPreviewModal_1.default)({
+    const { showPreview, pdfPreviewModal } = usePdfPreviewModal({
         title,
         onDownload: handlePreviewDownload,
     });
@@ -178,4 +173,4 @@ const usePdf = ({ title = '', container, print, jsPdfSettings, htmlOptions, imag
         pdfPreviewModal,
     };
 };
-exports.default = usePdf;
+export default usePdf;

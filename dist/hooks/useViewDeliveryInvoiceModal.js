@@ -1,19 +1,16 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.useViewDeliveryInvoiceModal = void 0;
-const react_1 = require("react");
-const useViewDeliveryInvoiceModal = () => {
-    const [state, setState] = (0, react_1.useState)({
+import { useState, useCallback } from 'react';
+export const useViewDeliveryInvoiceModal = () => {
+    const [state, setState] = useState({
         isOpen: false,
         selectedDeliveryInvoiceId: null,
     });
-    const openModal = (0, react_1.useCallback)((id) => {
+    const openModal = useCallback((id) => {
         setState({
             isOpen: true,
             selectedDeliveryInvoiceId: id,
         });
     }, []);
-    const closeModal = (0, react_1.useCallback)(() => {
+    const closeModal = useCallback(() => {
         setState({
             isOpen: false,
             selectedDeliveryInvoiceId: null,
@@ -26,5 +23,4 @@ const useViewDeliveryInvoiceModal = () => {
         closeModal,
     };
 };
-exports.useViewDeliveryInvoiceModal = useViewDeliveryInvoiceModal;
-exports.default = exports.useViewDeliveryInvoiceModal;
+export default useViewDeliveryInvoiceModal;

@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,37 +7,33 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-const axios_1 = __importDefault(require("axios"));
-const enums_1 = require("../globals/enums");
+import axios from 'axios';
+import { ServiceType } from '../globals/enums';
 const service = {
-    list: (params, baseURL, serviceType = enums_1.ServiceType.ONLINE) => __awaiter(void 0, void 0, void 0, function* () {
+    list: (params_1, baseURL_1, ...args_1) => __awaiter(void 0, [params_1, baseURL_1, ...args_1], void 0, function* (params, baseURL, serviceType = ServiceType.ONLINE) {
         const endpoints = {
-            [enums_1.ServiceType.ONLINE]: '/branches/',
-            [enums_1.ServiceType.OFFLINE]: '/offline-branches/',
+            [ServiceType.ONLINE]: '/branches/',
+            [ServiceType.OFFLINE]: '/offline-branches/',
         };
-        const response = yield axios_1.default.get(endpoints[serviceType], {
+        const response = yield axios.get(endpoints[serviceType], {
             baseURL,
             params,
         });
         return response.data;
     }),
-    retrieve: (id, baseURL, serviceType = enums_1.ServiceType.ONLINE) => __awaiter(void 0, void 0, void 0, function* () {
+    retrieve: (id_1, baseURL_1, ...args_1) => __awaiter(void 0, [id_1, baseURL_1, ...args_1], void 0, function* (id, baseURL, serviceType = ServiceType.ONLINE) {
         const endpoints = {
-            [enums_1.ServiceType.ONLINE]: `/branches/${id}/`,
-            [enums_1.ServiceType.OFFLINE]: `/offline-branches/${id}/`,
+            [ServiceType.ONLINE]: `/branches/${id}/`,
+            [ServiceType.OFFLINE]: `/offline-branches/${id}/`,
         };
-        const response = yield axios_1.default.get(endpoints[serviceType], {
+        const response = yield axios.get(endpoints[serviceType], {
             baseURL,
         });
         return response.data;
     }),
-    create: (body, baseURL) => __awaiter(void 0, void 0, void 0, function* () { return axios_1.default.post('/branches/', body, { baseURL }); }),
-    edit: (id, body, baseURL) => __awaiter(void 0, void 0, void 0, function* () { return axios_1.default.patch(`/branches/${id}/`, body, { baseURL }); }),
-    ping: (body, baseURL) => __awaiter(void 0, void 0, void 0, function* () { return axios_1.default.post('/branches/ping/', body, { baseURL }); }),
-    delete: (id, baseURL) => __awaiter(void 0, void 0, void 0, function* () { return axios_1.default.delete(`/branches/${id}/`, { baseURL }); }),
+    create: (body, baseURL) => __awaiter(void 0, void 0, void 0, function* () { return axios.post('/branches/', body, { baseURL }); }),
+    edit: (id, body, baseURL) => __awaiter(void 0, void 0, void 0, function* () { return axios.patch(`/branches/${id}/`, body, { baseURL }); }),
+    ping: (body, baseURL) => __awaiter(void 0, void 0, void 0, function* () { return axios.post('/branches/ping/', body, { baseURL }); }),
+    delete: (id, baseURL) => __awaiter(void 0, void 0, void 0, function* () { return axios.delete(`/branches/${id}/`, { baseURL }); }),
 };
-exports.default = service;
+export default service;

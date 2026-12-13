@@ -1,18 +1,12 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.printCancelledTransactions = void 0;
-const dayjs_1 = __importDefault(require("dayjs"));
-const globals_1 = require("../../globals");
-const utils_1 = require("../../utils");
-const helper_receipt_1 = require("../helper-receipt");
-const printCancelledTransactions = (amount, filterRange, filterStatus, siteSettings, transactions, user, onComplete) => {
+import dayjs from 'dayjs';
+import { DATE_FORMAT } from '../../globals';
+import { formatDateTime, formatInPeso, getTransactionStatusDescription, } from '../../utils';
+import { EMPTY_CELL, PESO_SIGN, getFooter, getHeader, getPageStyle, print, } from '../helper-receipt';
+export const printCancelledTransactions = (amount, filterRange, filterStatus, siteSettings, transactions, user, onComplete) => {
     var _a;
     const branchMachine = (_a = transactions === null || transactions === void 0 ? void 0 : transactions[0]) === null || _a === void 0 ? void 0 : _a.branch_machine;
     const data = `
-	<div style="${(0, helper_receipt_1.getPageStyle)()}">
+	<div style="${getPageStyle()}">
 		<style>
 			td {
 				padding-top: 0;
@@ -21,17 +15,17 @@ const printCancelledTransactions = (amount, filterRange, filterStatus, siteSetti
 			}
 		</style>
 
-		${(0, helper_receipt_1.getHeader)(siteSettings, branchMachine)}
+		${getHeader(siteSettings, branchMachine)}
 
 		<br />
 
 		<div style="display: flex; align-items: center; justify-content: space-between">
 			<span>Status:</span>
-			<span style="text-align: right;">${(0, utils_1.getTransactionStatusDescription)(filterStatus)}</span>
+			<span style="text-align: right;">${getTransactionStatusDescription(filterStatus)}</span>
 		</div>
 		<div style="display: flex; align-items: center; justify-content: space-between">
 			<span>Date Range:</span>
-			<span style="text-align: right;">AS OF ${(0, dayjs_1.default)().format(globals_1.DATE_FORMAT)}</span>
+			<span style="text-align: right;">AS OF ${dayjs().format(DATE_FORMAT)}</span>
 		</div>
 		<div style="display: flex; align-items: center; justify-content: space-between">
 			<span>Date of Printing:</span>
@@ -46,9 +40,9 @@ const printCancelledTransactions = (amount, filterRange, filterStatus, siteSetti
         var _a;
         return `
 					<tr>
-						<td>${((_a = transaction === null || transaction === void 0 ? void 0 : transaction.invoice) === null || _a === void 0 ? void 0 : _a.or_number) || helper_receipt_1.EMPTY_CELL}</td>
+						<td>${((_a = transaction === null || transaction === void 0 ? void 0 : transaction.invoice) === null || _a === void 0 ? void 0 : _a.or_number) || EMPTY_CELL}</td>
 						<td style="text-align: right">
-							${(0, utils_1.formatInPeso)(transaction.total_amount, helper_receipt_1.PESO_SIGN)}
+							${formatInPeso(transaction.total_amount, PESO_SIGN)}
 						</td>
 					</tr>`;
     })
@@ -59,20 +53,19 @@ const printCancelledTransactions = (amount, filterRange, filterStatus, siteSetti
 
 		<div style="display: flex; align-items: center; justify-content: space-between">
 			<span>TOTAL</span>
-			<span>${(0, utils_1.formatInPeso)(amount, helper_receipt_1.PESO_SIGN)}</span>
+			<span>${formatInPeso(amount, PESO_SIGN)}</span>
 		</div>
 
 		<br />
 
-    <div>PDT: ${(0, utils_1.formatDateTime)((0, dayjs_1.default)(), false)}</div>
+    <div>PDT: ${formatDateTime(dayjs(), false)}</div>
     <div>${user.employee_id}</div>
 
     <br />
 
-    ${(0, helper_receipt_1.getFooter)(siteSettings)}
+    ${getFooter(siteSettings)}
 
 	</div>
 	`;
-    (0, helper_receipt_1.print)(data, 'Transactions', onComplete);
+    print(data, 'Transactions', onComplete);
 };
-exports.printCancelledTransactions = printCancelledTransactions;

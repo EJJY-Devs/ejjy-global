@@ -1,15 +1,9 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.printAdjustmentReport = void 0;
-const dayjs_1 = __importDefault(require("dayjs"));
-const lodash_1 = __importDefault(require("lodash"));
-const globals_1 = require("../../globals");
-const utils_1 = require("../../utils");
-const helper_receipt_1 = require("../helper-receipt");
-const printAdjustmentReport = (transactions, user) => {
+import dayjs from 'dayjs';
+import _ from 'lodash';
+import { saleTypes, transactionStatuses } from '../../globals';
+import { formatDate, formatDateTime, formatInPeso, getFullName, getTransactionStatusDescription, } from '../../utils';
+import { PESO_SIGN } from '../helper-receipt';
+export const printAdjustmentReport = (transactions, user) => {
     const transactionReportRows = transactions
         .map((transaction, index) => {
         var _a, _b, _c;
@@ -24,8 +18,8 @@ const printAdjustmentReport = (transactions, user) => {
         if (backOrder) {
             remarks = `Back Order - ${backOrder.id}`;
         }
-        else if (transaction.status === globals_1.transactionStatuses.VOID_CANCELLED) {
-            remarks = (0, utils_1.getTransactionStatusDescription)(transaction.status);
+        else if (transaction.status === transactionStatuses.VOID_CANCELLED) {
+            remarks = getTransactionStatusDescription(transaction.status);
         }
         else if (newTransaction) {
             remarks = `New Invoice - ${newTransaction.invoice.or_number}`;
@@ -43,32 +37,32 @@ const printAdjustmentReport = (transactions, user) => {
           <tbody>
             <tr>
               <td>${discountOption.name}</td>
-              <td>${lodash_1.default.upperFirst(discountOption.type)} ${(discountOption === null || discountOption === void 0 ? void 0 : discountOption.percentage) &&
+              <td>${_.upperFirst(discountOption.type)} ${(discountOption === null || discountOption === void 0 ? void 0 : discountOption.percentage) &&
                 Number(discountOption.percentage) > 0
                 ? `${discountOption.percentage}%`
                 : ''}</td>
-              <td>${(0, utils_1.formatInPeso)(transaction.overall_discount, helper_receipt_1.PESO_SIGN)}</td>
+              <td>${formatInPeso(transaction.overall_discount, PESO_SIGN)}</td>
             </tr>
           </tbody>
         </table>
         `;
         }
-        const modeOfPayment = transaction.payment.mode === globals_1.saleTypes.CASH ? 'Cash' : 'Charge';
+        const modeOfPayment = transaction.payment.mode === saleTypes.CASH ? 'Cash' : 'Charge';
         return `
     <tr>
       <td>${index + 1}</td>
-      <td>${(0, utils_1.formatDate)(transaction.invoice.datetime_created)}</td>
+      <td>${formatDate(transaction.invoice.datetime_created)}</td>
       <td>${transaction.invoice.or_number}</td>
       <td>${modeOfPayment}</td>
       <td>${(transaction === null || transaction === void 0 ? void 0 : transaction.is_fully_paid) ? 'Fully Paid' : 'Pending'} (${modeOfPayment})</td>
       <td>${remarks}</td>
-      <td>${(0, utils_1.formatInPeso)(transaction.total_amount, helper_receipt_1.PESO_SIGN)}</td>
-      <td>${(0, utils_1.getFullName)(transaction.teller)}</td>
+      <td>${formatInPeso(transaction.total_amount, PESO_SIGN)}</td>
+      <td>${getFullName(transaction.teller)}</td>
       <td>${authorizers
             .map((authorizer) => `<div>
           ${transaction.discount_authorizer === authorizer ? '(Discount) ' : ''}
 						${transaction.void_authorizer === authorizer ? '(Void) ' : ''}
-						${(0, utils_1.getFullName)(authorizer)}
+						${getFullName(authorizer)}
           </div>`)
             .join('')}</td>
     </tr>
@@ -124,8 +118,8 @@ const printAdjustmentReport = (transactions, user) => {
 
   <body>
     <div class="adjustment-report-pdf">
-			<div class="details">Printed Date: ${(0, utils_1.formatDateTime)((0, dayjs_1.default)())}</div>
-      <div class="details">Printed By: ${(0, utils_1.getFullName)(user)}</div>
+			<div class="details">Printed Date: ${formatDateTime(dayjs())}</div>
+      <div class="details">Printed By: ${getFullName(user)}</div>
 
       <br/>
 
@@ -154,4 +148,3 @@ const printAdjustmentReport = (transactions, user) => {
   </html>
 	`;
 };
-exports.printAdjustmentReport = printAdjustmentReport;

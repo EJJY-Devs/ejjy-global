@@ -1,27 +1,24 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.createXReadTxt = void 0;
-const utils_1 = require("../../utils");
-const helper_receipt_1 = require("../helper-receipt");
-const helper_txt_1 = require("../helper-txt");
-const createXReadTxt = (report, siteSettings, user, returnContent = false) => {
+import { formatDate, formatInPeso, formatTime, getFullName } from '../../utils';
+import { EMPTY_CELL, PESO_SIGN } from '../helper-receipt';
+import { getTxtFooter, getTxtHeader, getTxtItemBlock, getTxtPrintDetails, TXT_DIVIDER, TXT_LINE_BREAK, writeFile, } from '../helper-txt';
+export const createXReadTxt = (report, siteSettings, user, returnContent = false) => {
     var _a, _b;
     const cashieringSession = report.cashiering_session;
-    const rowData = (0, helper_txt_1.getTxtHeader)({
+    const rowData = getTxtHeader({
         branchMachine: report.branch_machine,
         siteSettings,
     });
-    rowData.push(...[helper_txt_1.TXT_LINE_BREAK, { center: 'X-READING REPORT' }]);
+    rowData.push(...[TXT_LINE_BREAK, { center: 'X-READING REPORT' }]);
     if (report.gross_sales === 0) {
-        rowData.push(...[{ center: '(NO TRANSACTION)' }, helper_txt_1.TXT_LINE_BREAK]);
+        rowData.push(...[{ center: '(NO TRANSACTION)' }, TXT_LINE_BREAK]);
     }
     if (report.generation_datetime) {
         rowData.push(...[
             { center: 'Report Generation Datetime' },
             {
                 center: [
-                    (0, utils_1.formatDate)(report.generation_datetime),
-                    (0, utils_1.formatTime)(report.generation_datetime),
+                    formatDate(report.generation_datetime),
+                    formatTime(report.generation_datetime),
                 ].join(' - '),
             },
         ]);
@@ -30,10 +27,10 @@ const createXReadTxt = (report, siteSettings, user, returnContent = false) => {
         rowData.push(...[
             { center: 'Session Datetime' },
             {
-                center: `${(0, utils_1.formatDate)(cashieringSession.date)} | ${[
-                    (0, utils_1.formatTime)(cashieringSession.datetime_started),
+                center: `${formatDate(cashieringSession.date)} | ${[
+                    formatTime(cashieringSession.datetime_started),
                     cashieringSession.datetime_ended
-                        ? (0, utils_1.formatTime)(cashieringSession.datetime_ended)
+                        ? formatTime(cashieringSession.datetime_ended)
                         : null,
                 ]
                     .filter(Boolean)
@@ -45,21 +42,21 @@ const createXReadTxt = (report, siteSettings, user, returnContent = false) => {
             // record doesn't throw and abort the entire bulk export.
             {
                 center: cashieringSession.user
-                    ? `Cashier: ${cashieringSession.user.employee_id} | ${(0, utils_1.getFullName)(cashieringSession.user)}`
-                    : `Cashier: ${helper_receipt_1.EMPTY_CELL}`,
+                    ? `Cashier: ${cashieringSession.user.employee_id} | ${getFullName(cashieringSession.user)}`
+                    : `Cashier: ${EMPTY_CELL}`,
             },
         ]);
     }
     rowData.push(...[
-        helper_txt_1.TXT_LINE_BREAK,
-        ...(0, helper_txt_1.getTxtItemBlock)([
+        TXT_LINE_BREAK,
+        ...getTxtItemBlock([
             {
                 label: 'Beg Invoice #:',
-                value: ((_a = report.beginning_or) === null || _a === void 0 ? void 0 : _a.or_number) || helper_receipt_1.EMPTY_CELL,
+                value: ((_a = report.beginning_or) === null || _a === void 0 ? void 0 : _a.or_number) || EMPTY_CELL,
             },
             {
                 label: 'End Invoice #:',
-                value: ((_b = report.ending_or) === null || _b === void 0 ? void 0 : _b.or_number) || helper_receipt_1.EMPTY_CELL,
+                value: ((_b = report.ending_or) === null || _b === void 0 ? void 0 : _b.or_number) || EMPTY_CELL,
             },
             {
                 label: 'Transaction Count:',
@@ -67,99 +64,98 @@ const createXReadTxt = (report, siteSettings, user, returnContent = false) => {
             },
             {
                 label: 'Opening Fund:',
-                value: (0, utils_1.formatInPeso)(report.opening_fund, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(report.opening_fund, PESO_SIGN),
             },
         ]),
-        { center: helper_txt_1.TXT_DIVIDER },
+        { center: TXT_DIVIDER },
     ]);
     rowData.push(...[
         { center: 'Payment Received' },
-        ...(0, helper_txt_1.getTxtItemBlock)([
+        ...getTxtItemBlock([
             {
                 label: '+Cash',
-                value: (0, utils_1.formatInPeso)(report.cash_payment, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(report.cash_payment, PESO_SIGN),
             },
             {
                 label: '+Check',
-                value: (0, utils_1.formatInPeso)(report.check_payment, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(report.check_payment, PESO_SIGN),
             },
             {
                 label: '+Credit Card',
-                value: (0, utils_1.formatInPeso)(report.credit_card_payment, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(report.credit_card_payment, PESO_SIGN),
             },
             {
                 label: '=Total',
-                value: (0, utils_1.formatInPeso)(report.total_payment_received, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(report.total_payment_received, PESO_SIGN),
             },
         ]),
-        { center: helper_txt_1.TXT_DIVIDER },
+        { center: TXT_DIVIDER },
     ]);
     rowData.push(...[
         { center: 'Cash on Hand' },
-        ...(0, helper_txt_1.getTxtItemBlock)([
+        ...getTxtItemBlock([
             {
                 label: '+Payment Received',
-                value: (0, utils_1.formatInPeso)(report.total_payment_received, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(report.total_payment_received, PESO_SIGN),
             },
             {
                 label: '+Opening Fund',
-                value: (0, utils_1.formatInPeso)(report.opening_fund, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(report.opening_fund, PESO_SIGN),
             },
             {
                 label: '+Cash In',
-                value: (0, utils_1.formatInPeso)(report.cash_in, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(report.cash_in, PESO_SIGN),
             },
             {
                 label: '-Cash Out',
-                value: (0, utils_1.formatInPeso)(report.cash_out, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(report.cash_out, PESO_SIGN),
             },
             {
                 label: '-Cash Collection',
-                value: (0, utils_1.formatInPeso)(report.cash_collection, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(report.cash_collection, PESO_SIGN),
             },
             {
                 label: '=Total',
-                value: (0, utils_1.formatInPeso)(report.total_cash_on_hand, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(report.total_cash_on_hand, PESO_SIGN),
             },
         ]),
-        { center: helper_txt_1.TXT_DIVIDER },
+        { center: TXT_DIVIDER },
     ]);
     rowData.push(...[
         { center: 'Transaction Summary' },
-        ...(0, helper_txt_1.getTxtItemBlock)([
+        ...getTxtItemBlock([
             {
                 label: '+Cash in Drawer',
-                value: (0, utils_1.formatInPeso)(report.cash_in_drawer, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(report.cash_in_drawer, PESO_SIGN),
             },
             {
                 label: '-Cash on Hand',
-                value: (0, utils_1.formatInPeso)(report.total_cash_on_hand, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(report.total_cash_on_hand, PESO_SIGN),
             },
             {
                 label: '=(Short)/Over',
                 value: [
                     report.short_over < 0 ? '(' : '',
-                    (0, utils_1.formatInPeso)(Math.abs(report.short_over), helper_receipt_1.PESO_SIGN),
+                    formatInPeso(Math.abs(report.short_over), PESO_SIGN),
                     report.short_over < 0 ? ')' : '',
                 ].join(''),
             },
         ]),
-        { center: helper_txt_1.TXT_DIVIDER },
+        { center: TXT_DIVIDER },
     ]);
     if (user) {
-        rowData.push((0, helper_txt_1.getTxtPrintDetails)(user));
+        rowData.push(getTxtPrintDetails(user));
     }
     rowData.push(...[
-        helper_txt_1.TXT_LINE_BREAK,
-        ...(0, helper_txt_1.getTxtFooter)(siteSettings),
+        TXT_LINE_BREAK,
+        ...getTxtFooter(siteSettings),
         { center: 'This Document Is Not Valid For Claim Of Input Tax' },
         { center: 'Thank You!' },
     ]);
-    const reportTextFile = (0, helper_txt_1.writeFile)(rowData);
+    const reportTextFile = writeFile(rowData);
     if (returnContent) {
         return reportTextFile.get();
     }
     reportTextFile.export(`XReadReport_${report.id}.txt`);
     return null;
 };
-exports.createXReadTxt = createXReadTxt;

@@ -1,4 +1,3 @@
-"use strict";
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -8,20 +7,19 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-Object.defineProperty(exports, "__esModule", { value: true });
-const react_query_1 = require("react-query");
-const globals_1 = require("../globals");
-const services_1 = require("../services");
-const helper_1 = require("./helper");
+import { useQuery } from 'react-query';
+import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from '../globals';
+import { DiscountOptionsService } from '../services';
+import { convertParamsToArray, wrapServiceWithCatch } from './helper';
 const useDiscountOptions = (data = {}) => {
     const { params, options, serviceOptions } = data;
-    return (0, react_query_1.useQuery)([
+    return useQuery([
         'useDiscountOptions',
-        ...(0, helper_1.convertParamsToArray)(params),
+        ...convertParamsToArray(params),
     ], () => __awaiter(void 0, void 0, void 0, function* () {
-        return (0, helper_1.wrapServiceWithCatch)(services_1.DiscountOptionsService.list({
-            page: (params === null || params === void 0 ? void 0 : params.page) || globals_1.DEFAULT_PAGE,
-            page_size: (params === null || params === void 0 ? void 0 : params.pageSize) || globals_1.DEFAULT_PAGE_SIZE,
+        return wrapServiceWithCatch(DiscountOptionsService.list({
+            page: (params === null || params === void 0 ? void 0 : params.page) || DEFAULT_PAGE,
+            page_size: (params === null || params === void 0 ? void 0 : params.pageSize) || DEFAULT_PAGE_SIZE,
             is_special_discount: params === null || params === void 0 ? void 0 : params.isSpecialDiscount,
         }, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.baseURL, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.type));
     }), Object.assign({ placeholderData: {
@@ -32,4 +30,4 @@ const useDiscountOptions = (data = {}) => {
             total: query.count,
         }) }, options));
 };
-exports.default = useDiscountOptions;
+export default useDiscountOptions;

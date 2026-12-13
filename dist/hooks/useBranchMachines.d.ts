@@ -7,11 +7,11 @@ import { BranchMachine } from '../types';
 import { UseListQuery, UseRetrieveQuery } from './inteface';
 declare const useBranchMachines: (data?: UseListQuery<BranchMachine, CamelCasedProperties<Params>>) => import("react-query").UseQueryResult<QueryResponse<BranchMachine>, Error>;
 export declare const useBranchMachineRetrieve: (data: UseRetrieveQuery<BranchMachine>) => import("react-query").UseQueryResult<BranchMachine, unknown>;
-export declare const useBranchMachinePing: () => import("react-query").UseMutationResult<AxiosResponse<boolean>, AxiosErrorResponse<any>, {
+export declare const useBranchMachinePing: () => import("react-query").UseMutationResult<AxiosResponse<boolean, any, {}, any>, AxiosErrorResponse<any>, {
     onlineBranchMachineId: number;
     onlineApiUrlOverride?: string | undefined;
 }, unknown>;
-export declare const useBranchMachineCreate: (options?: UseMutationOptions<AxiosResponse<BranchMachine>, AxiosErrorResponse, CamelCasedProperties<Modify>>, baseURL?: string) => import("react-query").UseMutationResult<AxiosResponse<BranchMachine>, AxiosErrorResponse<any>, {
+export declare const useBranchMachineCreate: (options?: UseMutationOptions<AxiosResponse<BranchMachine>, AxiosErrorResponse, CamelCasedProperties<Modify>>, baseURL?: string) => import("react-query").UseMutationResult<AxiosResponse<BranchMachine, any, {}, any>, AxiosErrorResponse<any>, {
     branchId: string;
     machineIdentificationNumber: string;
     name: string;
@@ -23,7 +23,7 @@ export declare const useBranchMachineCreate: (options?: UseMutationOptions<Axios
 }, unknown>;
 export declare const useBranchMachineEdit: (options?: UseMutationOptions<AxiosResponse<BranchMachine>, AxiosErrorResponse, CamelCasedProperties<Modify & {
     id: number;
-}>>, baseURL?: string) => import("react-query").UseMutationResult<AxiosResponse<BranchMachine>, AxiosErrorResponse<any>, {
+}>>, baseURL?: string) => import("react-query").UseMutationResult<AxiosResponse<BranchMachine, any, {}, any>, AxiosErrorResponse<any>, {
     branchId: string;
     machineIdentificationNumber: string;
     name: string;
@@ -34,5 +34,5 @@ export declare const useBranchMachineEdit: (options?: UseMutationOptions<AxiosRe
     ptuDateIssued: string;
     id: number;
 }, unknown>;
-export declare const useBranchMachineDelete: (options?: UseMutationOptions<AxiosResponse<void>, AxiosErrorResponse, number>, baseURL?: string) => import("react-query").UseMutationResult<AxiosResponse<void>, AxiosErrorResponse<any>, number, unknown>;
+export declare const useBranchMachineDelete: (options?: UseMutationOptions<AxiosResponse<void>, AxiosErrorResponse, number>, baseURL?: string) => import("react-query").UseMutationResult<AxiosResponse<void, any, {}, any>, AxiosErrorResponse<any>, number, unknown>;
 export default useBranchMachines;

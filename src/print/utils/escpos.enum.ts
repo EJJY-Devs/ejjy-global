@@ -1,5 +1,6 @@
 export enum EscPosCommands {
 	INITIALIZE = '\x1B\x40', // Initialize printer (also resets most settings)
+	// eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values -- an alias of INITIALIZE
 	RESET = '\x1B\x40', // Same as initialize - reset printer to default state
 
 	ALIGN_LEFT = '\x1B\x61\x30', // Left align

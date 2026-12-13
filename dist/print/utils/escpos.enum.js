@@ -1,9 +1,7 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.EscPosCommands = void 0;
-var EscPosCommands;
+export var EscPosCommands;
 (function (EscPosCommands) {
     EscPosCommands["INITIALIZE"] = "\u001B@";
+    // eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values -- an alias of INITIALIZE
     EscPosCommands["RESET"] = "\u001B@";
     EscPosCommands["ALIGN_LEFT"] = "\u001Ba0";
     EscPosCommands["ALIGN_CENTER"] = "\u001Ba1";
@@ -22,4 +20,4 @@ var EscPosCommands;
     EscPosCommands["LINE_SPACING"] = "\u001B3\u0010";
     EscPosCommands["CUT_FULL"] = "\u001DV\0";
     EscPosCommands["CUT_PARTIAL"] = "\u001DV\u0001";
-})(EscPosCommands = exports.EscPosCommands || (exports.EscPosCommands = {}));
+})(EscPosCommands || (EscPosCommands = {}));

@@ -8,6 +8,6 @@ export interface Reset {
 }
 export declare const service: {
     list: (params: Params, baseURL?: string) => Promise<ListResponseData<SalesTracker>>;
-    reset: (body: Reset) => Promise<import("axios").AxiosResponse<SalesTracker>>;
+    reset: (body: Reset) => Promise<import("axios").AxiosResponse<SalesTracker, any, {}, any>>;
 };
 export default service;

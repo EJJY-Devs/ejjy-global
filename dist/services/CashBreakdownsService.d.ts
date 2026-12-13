@@ -44,6 +44,6 @@ export interface Create {
 }
 declare const service: {
     list: (params: Params, baseURL?: string) => Promise<ListResponseData<CashBreakdown>>;
-    create: (body: Create) => Promise<import("axios").AxiosResponse<CashBreakdown>>;
+    create: (body: Create) => Promise<import("axios").AxiosResponse<CashBreakdown, any, {}, any>>;
 };
 export default service;

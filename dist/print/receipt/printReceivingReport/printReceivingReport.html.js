@@ -1,19 +1,12 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.printReceivingReportHtml = void 0;
-const react_1 = __importDefault(require("react"));
-const server_1 = __importDefault(require("react-dom/server"));
-const ReceivingReportContent_1 = require("../../../components/modals/ViewReceivingReportModal/ReceivingReportContent");
-const helper_receipt_1 = require("../../helper-receipt");
-const printReceivingReportHtml = ({ receivingReport, isPdf = false, }) => {
-    const data = server_1.default.renderToStaticMarkup(react_1.default.createElement("div", { className: "container", style: (0, helper_receipt_1.getPageStyleObject)() },
-        react_1.default.createElement(ReceivingReportContent_1.ReceivingReportContent, { receivingReport: receivingReport })));
+import React from 'react';
+import ReactDOMServer from 'react-dom/server';
+import { ReceivingReportContent } from '../../../components/modals/ViewReceivingReportModal/ReceivingReportContent';
+import { appendHtmlElement, getPageStyleObject } from '../../helper-receipt';
+export const printReceivingReportHtml = ({ receivingReport, isPdf = false, }) => {
+    const data = ReactDOMServer.renderToStaticMarkup(React.createElement("div", { className: "container", style: getPageStyleObject() },
+        React.createElement(ReceivingReportContent, { receivingReport: receivingReport })));
     if (isPdf) {
-        return (0, helper_receipt_1.appendHtmlElement)(data);
+        return appendHtmlElement(data);
     }
     return data;
 };
-exports.printReceivingReportHtml = printReceivingReportHtml;

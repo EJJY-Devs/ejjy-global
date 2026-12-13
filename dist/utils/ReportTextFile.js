@@ -1,13 +1,10 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.ReportTextFile = void 0;
 var ALIGNMENTS;
 (function (ALIGNMENTS) {
     ALIGNMENTS["LEFT"] = "left";
     ALIGNMENTS["CENTER"] = "center";
     ALIGNMENTS["RIGHT"] = "right";
 })(ALIGNMENTS || (ALIGNMENTS = {}));
-class ReportTextFile {
+export class ReportTextFile {
     constructor(rowLength) {
         this.MAX_SIZE = 0;
         this.MIDDLE_INDEX = 0;
@@ -53,5 +50,4 @@ class ReportTextFile {
         element.click();
     }
 }
-exports.ReportTextFile = ReportTextFile;
 ReportTextFile.ALIGNMENTS = ALIGNMENTS;

@@ -1,26 +1,23 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.createDailySalesTxt = void 0;
-const utils_1 = require("../../utils");
-const helper_receipt_1 = require("../helper-receipt");
-const helper_txt_1 = require("../helper-txt");
-const createDailySalesTxt = (dailySales, siteSettings, user) => {
+import { formatDate, formatInPeso, formatTime } from '../../utils';
+import { EMPTY_CELL, PESO_SIGN } from '../helper-receipt';
+import { getTxtFooter, getTxtHeader, getTxtItemBlock, getTxtPrintDetails, TXT_DIVIDER, TXT_LINE_BREAK, writeFile, } from '../helper-txt';
+export const createDailySalesTxt = (dailySales, siteSettings, user) => {
     var _a, _b;
-    const rowData = (0, helper_txt_1.getTxtHeader)({
+    const rowData = getTxtHeader({
         branchMachine: dailySales.branch_machine,
         siteSettings,
     });
-    rowData.push(...[helper_txt_1.TXT_LINE_BREAK, { center: 'DAILY SALES REPORT' }]);
+    rowData.push(...[TXT_LINE_BREAK, { center: 'DAILY SALES REPORT' }]);
     if (dailySales.gross_sales === 0) {
-        rowData.push(...[{ center: '(NO TRANSACTION)' }, helper_txt_1.TXT_LINE_BREAK]);
+        rowData.push(...[{ center: '(NO TRANSACTION)' }, TXT_LINE_BREAK]);
     }
     if (dailySales.generation_datetime) {
         rowData.push(...[
             { center: 'Report Generation Datetime' },
             {
                 center: [
-                    (0, utils_1.formatDate)(dailySales.generation_datetime),
-                    (0, utils_1.formatTime)(dailySales.generation_datetime),
+                    formatDate(dailySales.generation_datetime),
+                    formatTime(dailySales.generation_datetime),
                 ].join(' - '),
             },
         ]);
@@ -28,12 +25,12 @@ const createDailySalesTxt = (dailySales, siteSettings, user) => {
     rowData.push(...[
         { center: 'Day Datetime' },
         {
-            center: `${(0, utils_1.formatDate)(dailySales.datetime_created)} | ${[
+            center: `${formatDate(dailySales.datetime_created)} | ${[
                 dailySales.daily_sales_data.branch_day_open_datetime
-                    ? (0, utils_1.formatTime)(dailySales.daily_sales_data.branch_day_open_datetime)
+                    ? formatTime(dailySales.daily_sales_data.branch_day_open_datetime)
                     : null,
                 dailySales.generation_datetime
-                    ? (0, utils_1.formatTime)(dailySales.generation_datetime)
+                    ? formatTime(dailySales.generation_datetime)
                     : null,
             ]
                 .filter(Boolean)
@@ -41,245 +38,244 @@ const createDailySalesTxt = (dailySales, siteSettings, user) => {
         },
     ]);
     rowData.push(...[
-        helper_txt_1.TXT_LINE_BREAK,
-        ...(0, helper_txt_1.getTxtItemBlock)([
+        TXT_LINE_BREAK,
+        ...getTxtItemBlock([
             {
                 label: 'Beg Sales Invoice #:',
-                value: ((_a = dailySales.beginning_or) === null || _a === void 0 ? void 0 : _a.or_number) || helper_receipt_1.EMPTY_CELL,
+                value: ((_a = dailySales.beginning_or) === null || _a === void 0 ? void 0 : _a.or_number) || EMPTY_CELL,
             },
             {
                 label: 'End Sales Invoice #:',
-                value: ((_b = dailySales.ending_or) === null || _b === void 0 ? void 0 : _b.or_number) || helper_receipt_1.EMPTY_CELL,
+                value: ((_b = dailySales.ending_or) === null || _b === void 0 ? void 0 : _b.or_number) || EMPTY_CELL,
             },
         ]),
-        { center: helper_txt_1.TXT_DIVIDER },
+        { center: TXT_DIVIDER },
     ]);
     rowData.push(...[
-        ...(0, helper_txt_1.getTxtItemBlock)([
+        ...getTxtItemBlock([
             {
                 label: '+Current Accum. Sales (end)',
-                value: (0, utils_1.formatInPeso)(dailySales.ending_sales, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.ending_sales, PESO_SIGN),
             },
             {
                 label: '-Previous Accum. Sales (beg)',
-                value: (0, utils_1.formatInPeso)(dailySales.beginning_sales, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.beginning_sales, PESO_SIGN),
             },
             {
                 label: '=Gross Sales of the Day',
-                value: (0, utils_1.formatInPeso)(dailySales.gross_sales, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.gross_sales, PESO_SIGN),
             },
         ]),
-        { center: helper_txt_1.TXT_DIVIDER },
+        { center: TXT_DIVIDER },
     ]);
     rowData.push(...[
         { center: 'Sales Breakdown' },
-        ...(0, helper_txt_1.getTxtItemBlock)([
+        ...getTxtItemBlock([
             {
                 label: 'VAT Exempt Sales',
-                value: (0, utils_1.formatInPeso)(dailySales.vat_exempt, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.vat_exempt, PESO_SIGN),
             },
             {
                 label: 'VATable Sales',
-                value: (0, utils_1.formatInPeso)(dailySales.vat_sales, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.vat_sales, PESO_SIGN),
             },
             {
                 label: 'VAT Amount (12%)',
-                value: (0, utils_1.formatInPeso)(dailySales.vat_amount, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.vat_amount, PESO_SIGN),
             },
             {
                 label: 'Zero Rated Sales',
-                value: (0, utils_1.formatInPeso)(0, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(0, PESO_SIGN),
             },
         ]),
-        { center: helper_txt_1.TXT_DIVIDER },
+        { center: TXT_DIVIDER },
     ]);
     rowData.push(...[
         { center: 'Deductions' },
-        ...(0, helper_txt_1.getTxtItemBlock)([
+        ...getTxtItemBlock([
             {
                 label: '+Disc. SC',
-                value: (0, utils_1.formatInPeso)(dailySales.sc_discount, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.sc_discount, PESO_SIGN),
             },
             {
                 label: '+Disc. PWD',
-                value: (0, utils_1.formatInPeso)(dailySales.pwd_discount, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.pwd_discount, PESO_SIGN),
             },
             {
                 label: '+Disc. NAAC',
-                value: (0, utils_1.formatInPeso)(dailySales.naac_discount, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.naac_discount, PESO_SIGN),
             },
             {
                 label: '+Disc. Solo Parent',
-                value: (0, utils_1.formatInPeso)(dailySales.sp_discount, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.sp_discount, PESO_SIGN),
             },
             {
                 label: '+Disc. Others',
-                value: (0, utils_1.formatInPeso)(dailySales.others_discount, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.others_discount, PESO_SIGN),
             },
             {
                 label: '+Return',
-                value: (0, utils_1.formatInPeso)(0, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(0, PESO_SIGN),
             },
             {
                 label: '+Void',
-                value: (0, utils_1.formatInPeso)(dailySales.void, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.void, PESO_SIGN),
             },
             {
                 label: '=Total',
-                value: (0, utils_1.formatInPeso)(dailySales.total_deductions, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.total_deductions, PESO_SIGN),
             },
         ]),
-        { center: helper_txt_1.TXT_DIVIDER },
+        { center: TXT_DIVIDER },
     ]);
     rowData.push(...[
         { center: 'VAT Adjustment' },
-        ...(0, helper_txt_1.getTxtItemBlock)([
+        ...getTxtItemBlock([
             {
                 label: '+Disc. SC',
-                value: (0, utils_1.formatInPeso)(dailySales.vat_sc_discount, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.vat_sc_discount, PESO_SIGN),
             },
             {
                 label: '+Disc. PWD',
-                value: (0, utils_1.formatInPeso)(dailySales.vat_pwd_discount, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.vat_pwd_discount, PESO_SIGN),
             },
             {
                 label: '+Disc. Others',
-                value: (0, utils_1.formatInPeso)(dailySales.vat_others_discount, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.vat_others_discount, PESO_SIGN),
             },
             {
                 label: '+VAT on Returns',
-                value: (0, utils_1.formatInPeso)(0, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(0, PESO_SIGN),
             },
             {
                 label: '+Others',
-                value: (0, utils_1.formatInPeso)(dailySales.vat_others, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.vat_others, PESO_SIGN),
             },
             {
                 label: '=Total',
-                value: (0, utils_1.formatInPeso)(dailySales.total_vat_adjusted, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.total_vat_adjusted, PESO_SIGN),
             },
         ]),
-        { center: helper_txt_1.TXT_DIVIDER },
+        { center: TXT_DIVIDER },
     ]);
     rowData.push(...[
         { center: 'VAT Payable' },
-        ...(0, helper_txt_1.getTxtItemBlock)([
+        ...getTxtItemBlock([
             {
                 label: '+VAT Amount (12%)',
-                value: (0, utils_1.formatInPeso)(dailySales.vat_amount, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.vat_amount, PESO_SIGN),
             },
             {
                 label: '-VAT Adjustment',
-                value: (0, utils_1.formatInPeso)(dailySales.total_vat_adjusted, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.total_vat_adjusted, PESO_SIGN),
             },
             {
                 label: '=Total',
-                value: (0, utils_1.formatInPeso)(dailySales.vat_payable, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.vat_payable, PESO_SIGN),
             },
         ]),
-        { center: helper_txt_1.TXT_DIVIDER },
+        { center: TXT_DIVIDER },
     ]);
     rowData.push(...[
-        ...(0, helper_txt_1.getTxtItemBlock)([
+        ...getTxtItemBlock([
             {
                 label: '+Gross Sales of the Day',
-                value: (0, utils_1.formatInPeso)(dailySales.gross_sales, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.gross_sales, PESO_SIGN),
             },
             {
                 label: '-Deductions',
-                value: (0, utils_1.formatInPeso)(dailySales.total_deductions, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.total_deductions, PESO_SIGN),
             },
             {
                 label: '-VAT Amount',
-                value: (0, utils_1.formatInPeso)(dailySales.total_vat_adjusted, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.total_vat_adjusted, PESO_SIGN),
             },
             {
                 label: '=Net Amount',
-                value: (0, utils_1.formatInPeso)(dailySales.net_sales, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.net_sales, PESO_SIGN),
             },
         ]),
-        { center: helper_txt_1.TXT_DIVIDER },
+        { center: TXT_DIVIDER },
     ]);
     rowData.push(...[
         { center: 'Payment Received' },
-        ...(0, helper_txt_1.getTxtItemBlock)([
+        ...getTxtItemBlock([
             {
                 label: '+Cash',
-                value: (0, utils_1.formatInPeso)(dailySales.cash_payment, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.cash_payment, PESO_SIGN),
             },
             {
                 label: '+Check',
-                value: (0, utils_1.formatInPeso)(dailySales.check_payment, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.check_payment, PESO_SIGN),
             },
             {
                 label: '+Credit Card',
-                value: (0, utils_1.formatInPeso)(dailySales.credit_card_payment, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.credit_card_payment, PESO_SIGN),
             },
             {
                 label: '=Total',
-                value: (0, utils_1.formatInPeso)(dailySales.total_payment_received, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.total_payment_received, PESO_SIGN),
             },
         ]),
-        { center: helper_txt_1.TXT_DIVIDER },
+        { center: TXT_DIVIDER },
     ]);
     rowData.push(...[
         { center: 'Cash on Hand' },
-        ...(0, helper_txt_1.getTxtItemBlock)([
+        ...getTxtItemBlock([
             {
                 label: '+Payment Received',
-                value: (0, utils_1.formatInPeso)(dailySales.total_payment_received, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.total_payment_received, PESO_SIGN),
             },
             {
                 label: '+Opening fund',
-                value: (0, utils_1.formatInPeso)(dailySales.opening_fund, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.opening_fund, PESO_SIGN),
             },
             {
                 label: '+Cash In',
-                value: (0, utils_1.formatInPeso)(dailySales.cash_in, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.cash_in, PESO_SIGN),
             },
             {
                 label: '-Cash Out',
-                value: (0, utils_1.formatInPeso)(dailySales.cash_out, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.cash_out, PESO_SIGN),
             },
             {
                 label: '-Cash Collection',
-                value: (0, utils_1.formatInPeso)(dailySales.cash_collection, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.cash_collection, PESO_SIGN),
             },
             {
                 label: '=Total',
-                value: (0, utils_1.formatInPeso)(dailySales.total_cash_on_hand, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.total_cash_on_hand, PESO_SIGN),
             },
         ]),
-        { center: helper_txt_1.TXT_DIVIDER },
+        { center: TXT_DIVIDER },
     ]);
     rowData.push(...[
         { center: 'Transaction Summary' },
-        ...(0, helper_txt_1.getTxtItemBlock)([
+        ...getTxtItemBlock([
             {
                 label: '+Cash in Drawer',
-                value: (0, utils_1.formatInPeso)(dailySales.cash_in_drawer, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.cash_in_drawer, PESO_SIGN),
             },
             {
                 label: '-Cash on Hand',
-                value: (0, utils_1.formatInPeso)(dailySales.total_cash_on_hand, helper_receipt_1.PESO_SIGN),
+                value: formatInPeso(dailySales.total_cash_on_hand, PESO_SIGN),
             },
             {
                 label: '=(Short)/Over',
                 value: [
                     dailySales.short_over < 0 ? '(' : '',
-                    (0, utils_1.formatInPeso)(Math.abs(dailySales.short_over), helper_receipt_1.PESO_SIGN),
+                    formatInPeso(Math.abs(dailySales.short_over), PESO_SIGN),
                     dailySales.short_over < 0 ? ')' : '',
                 ].join(''),
             },
         ]),
-        { center: helper_txt_1.TXT_DIVIDER },
+        { center: TXT_DIVIDER },
     ]);
     if (user) {
-        rowData.push((0, helper_txt_1.getTxtPrintDetails)(user));
+        rowData.push(getTxtPrintDetails(user));
     }
-    rowData.push(...[helper_txt_1.TXT_LINE_BREAK, ...(0, helper_txt_1.getTxtFooter)(siteSettings)]);
-    const reportTextFile = (0, helper_txt_1.writeFile)(rowData);
+    rowData.push(...[TXT_LINE_BREAK, ...getTxtFooter(siteSettings)]);
+    const reportTextFile = writeFile(rowData);
     reportTextFile.export(`DailySales_${dailySales.id}.txt`);
     return null;
 };
-exports.createDailySalesTxt = createDailySalesTxt;

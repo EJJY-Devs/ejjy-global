@@ -1,15 +1,12 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.useCashieringSessionEnd = exports.useCashieringSessionStart = exports.useCashieringSessionValidate = exports.useCashieringSessionRetrieve = void 0;
-const react_query_1 = require("react-query");
-const globals_1 = require("../globals");
-const services_1 = require("../services");
-const helper_1 = require("./helper");
+import { useMutation, useQuery } from 'react-query';
+import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from '../globals';
+import { CashieringSessionsService } from '../services';
+import { wrapServiceWithCatch } from './helper';
 const useCashieringSessions = (data = {}) => {
     const { params, options, serviceOptions } = data;
-    return (0, react_query_1.useQuery)(['useCashieringSessions', params], () => (0, helper_1.wrapServiceWithCatch)(services_1.CashieringSessionsService.list({
-        page: (params === null || params === void 0 ? void 0 : params.page) || globals_1.DEFAULT_PAGE,
-        page_size: (params === null || params === void 0 ? void 0 : params.pageSize) || globals_1.DEFAULT_PAGE_SIZE,
+    return useQuery(['useCashieringSessions', params], () => wrapServiceWithCatch(CashieringSessionsService.list({
+        page: (params === null || params === void 0 ? void 0 : params.page) || DEFAULT_PAGE,
+        page_size: (params === null || params === void 0 ? void 0 : params.pageSize) || DEFAULT_PAGE_SIZE,
         time_range: params === null || params === void 0 ? void 0 : params.timeRange,
     }, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.baseURL)), Object.assign({ placeholderData: {
             results: [],
@@ -19,25 +16,21 @@ const useCashieringSessions = (data = {}) => {
             total: query.count,
         }) }, options));
 };
-const useCashieringSessionRetrieve = (data) => {
+export const useCashieringSessionRetrieve = (data) => {
     const { id, options, serviceOptions } = data;
-    return (0, react_query_1.useQuery)(['useCashieringSessionRetrieve'], () => (0, helper_1.wrapServiceWithCatch)(services_1.CashieringSessionsService.retrieve(id, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.baseURL)), Object.assign({ enabled: typeof id === 'number' }, options));
+    return useQuery(['useCashieringSessionRetrieve'], () => wrapServiceWithCatch(CashieringSessionsService.retrieve(id, serviceOptions === null || serviceOptions === void 0 ? void 0 : serviceOptions.baseURL)), Object.assign({ enabled: typeof id === 'number' }, options));
 };
-exports.useCashieringSessionRetrieve = useCashieringSessionRetrieve;
-const useCashieringSessionValidate = (options) => (0, react_query_1.useMutation)((id) => services_1.CashieringSessionsService.validate(id), options);
-exports.useCashieringSessionValidate = useCashieringSessionValidate;
-const useCashieringSessionStart = (options) => (0, react_query_1.useMutation)(({ branchMachineId, branchMachineRegistrationCount, login, password, pin }) => services_1.CashieringSessionsService.start({
+export const useCashieringSessionValidate = (options) => useMutation((id) => CashieringSessionsService.validate(id), options);
+export const useCashieringSessionStart = (options) => useMutation(({ branchMachineId, branchMachineRegistrationCount, login, password, pin }) => CashieringSessionsService.start({
     branch_machine_id: branchMachineId,
     branch_machine_registration_count: branchMachineRegistrationCount,
     login,
     password,
     pin,
 }), options);
-exports.useCashieringSessionStart = useCashieringSessionStart;
-const useCashieringSessionEnd = (options) => (0, react_query_1.useMutation)(({ id, branchMachineId, isAutomaticallyClosed }) => services_1.CashieringSessionsService.end({
+export const useCashieringSessionEnd = (options) => useMutation(({ id, branchMachineId, isAutomaticallyClosed }) => CashieringSessionsService.end({
     id,
     branch_machine_id: branchMachineId,
     is_automatically_closed: isAutomaticallyClosed,
 }), options);
-exports.useCashieringSessionEnd = useCashieringSessionEnd;
-exports.default = useCashieringSessions;
+export default useCashieringSessions;
